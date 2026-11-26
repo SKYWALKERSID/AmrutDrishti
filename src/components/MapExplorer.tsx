@@ -59,6 +59,13 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
   const [activeLayer, setActiveLayer] = useState<'risk' | 'grace' | 'rainfall' | 'wells' | 'sentinel'>('risk');
   const [blockForecast, setBlockForecast] = useState<any | null>(null);
   const [isForecastLoading, setIsForecastLoading] = useState<boolean>(false);
+  const [stationLatestReading, setStationLatestReading] = useState<{
+    date: string;
+    depthMbgl: number;
+    stationName: string;
+    district: string;
+    isExactDistrict: boolean;
+  } | null>(null);
 
   const [telemetryStations, setTelemetryStations] = useState<any[]>([]);
 
@@ -76,15 +83,17 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
     return () => { active = false; };
   }, []);
 
-  // Fetch live forward model forecast whenever selectedBlock changes
+  // Fetch live station observation + 90-day & 180-day forward model forecasts whenever selectedBlock changes
   useEffect(() => {
     if (!selectedBlock) {
       setBlockForecast(null);
+      setStationLatestReading(null);
       setIsForecastLoading(false);
       return;
     }
     let active = true;
     setBlockForecast(null);
+    setStationLatestReading(null);
     setIsForecastLoading(true);
 
     const currentSelectedBlock = selectedBlock;
@@ -95,11 +104,12 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
         const targetState = normalizeStateName(currentSelectedBlock.state);
         const targetDistrict = currentSelectedBlock.districtName;
         
-        let matchedStation = telemetryStations.find(s =>
+        const exactDistrictStation = telemetryStations.find(s =>
           normalizeStateName(s.state).toLowerCase() === targetState.toLowerCase() &&
           s.district?.trim().toLowerCase() === targetDistrict?.trim().toLowerCase()
         );
 
+        let matchedStation = exactDistrictStation;
         if (!matchedStation && targetState) {
           matchedStation = telemetryStations.find(s =>
             normalizeStateName(s.state).toLowerCase() === targetState.toLowerCase()
@@ -107,28 +117,73 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
         }
 
         if (matchedStation) {
-          const res = await fetch(`/api/station-forecast?stationId=${encodeURIComponent(matchedStation.stationId)}&horizonDays=90`);
-          if (res.ok) {
-            const data = await res.json();
-            if (active && data.status === 'experimental' && data.prediction) {
-              setBlockForecast({
-                modelStatus: 'experimental',
-                modelIdentifier: data.modelIdentifier || 'NWDP-Station-Experimental',
-                stationName: matchedStation.stationName || matchedStation.stationId,
-                forecasts: [{
-                  targetSeason: `90-Day Forward Target (+90d from ${data.originDate})`,
-                  expectedDepthMbgl: Number(data.prediction.p50.toFixed(2)),
-                  uncertaintyInterval: {
-                    lowerBoundP10Mbgl: Number(data.prediction.p10.toFixed(2)),
-                    upperBoundP90Mbgl: Number(data.prediction.p90.toFixed(2)),
-                    intervalStatus: data.intervalStatus || 'ordered_uncalibrated'
-                  }
-                }],
-                safeguardDisclaimer: `Forward-looking projection from verified telemetry station (${matchedStation.stationName}). Target Date: ${data.targetDate}.`
+          // Fetch latest station observation + 90-day and 180-day forecasts in parallel
+          const [obsRes, res90, res180] = await Promise.all([
+            fetch(`/api/telemetry-observations?stationId=${encodeURIComponent(matchedStation.stationId)}&limit=1`).catch(() => null),
+            fetch(`/api/station-forecast?stationId=${encodeURIComponent(matchedStation.stationId)}&horizonDays=90`).catch(() => null),
+            fetch(`/api/station-forecast?stationId=${encodeURIComponent(matchedStation.stationId)}&horizonDays=180`).catch(() => null),
+          ]);
+
+          if (obsRes && obsRes.ok && active) {
+            const obsJson = await obsRes.json();
+            const lastPoint = Array.isArray(obsJson?.observations) && obsJson.observations.length > 0
+              ? obsJson.observations[obsJson.observations.length - 1]
+              : null;
+            if (lastPoint && typeof lastPoint.water_level_mbgl === 'number') {
+              setStationLatestReading({
+                date: lastPoint.observation_date || obsJson.latestDate,
+                depthMbgl: Number(lastPoint.water_level_mbgl.toFixed(2)),
+                stationName: obsJson.stationName || matchedStation.stationName,
+                district: obsJson.district || matchedStation.district,
+                isExactDistrict: Boolean(exactDistrictStation),
               });
-              setIsForecastLoading(false);
-              return;
             }
+          }
+
+          const data90 = res90 && res90.ok ? await res90.json() : null;
+          const data180 = res180 && res180.ok ? await res180.json() : null;
+          const forecastItems: any[] = [];
+
+          if (data90?.status === 'experimental' && data90.prediction) {
+            forecastItems.push({
+              horizonDays: 90,
+              targetDate: data90.targetDate,
+              originDate: data90.originDate,
+              targetSeason: `90-Day Target (${data90.targetDate}, from ${data90.originDate})`,
+              expectedDepthMbgl: Number(data90.prediction.p50.toFixed(2)),
+              uncertaintyInterval: {
+                lowerBoundP10Mbgl: Number(data90.prediction.p10.toFixed(2)),
+                upperBoundP90Mbgl: Number(data90.prediction.p90.toFixed(2)),
+                intervalStatus: data90.intervalStatus || 'ordered_uncalibrated',
+              },
+            });
+          }
+
+          if (data180?.status === 'experimental' && data180.prediction) {
+            forecastItems.push({
+              horizonDays: 180,
+              targetDate: data180.targetDate,
+              originDate: data180.originDate,
+              targetSeason: `180-Day Target (${data180.targetDate}, from ${data180.originDate})`,
+              expectedDepthMbgl: Number(data180.prediction.p50.toFixed(2)),
+              uncertaintyInterval: {
+                lowerBoundP10Mbgl: Number(data180.prediction.p10.toFixed(2)),
+                upperBoundP90Mbgl: Number(data180.prediction.p90.toFixed(2)),
+                intervalStatus: data180.intervalStatus || 'ordered_uncalibrated',
+              },
+            });
+          }
+
+          if (active && forecastItems.length > 0) {
+            setBlockForecast({
+              modelStatus: 'experimental',
+              modelIdentifier: (data90 || data180)?.modelIdentifier || 'NWDP-Station-Experimental',
+              stationName: matchedStation.stationName || matchedStation.stationId,
+              forecasts: forecastItems,
+              safeguardDisclaimer: `Forward-looking projection from verified telemetry station (${matchedStation.stationName}).`,
+            });
+            setIsForecastLoading(false);
+            return;
           }
         }
 
@@ -703,7 +758,14 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                       {selectedBlock.districtName} District, {selectedBlock.state}
                     </p>
                     <div className="flex items-center gap-2 pt-0.5 flex-wrap text-[11px] text-text-muted">
-                      <span>Last Reading: <strong className="text-text-main font-medium">{selectedBlock.indicators.lastUpdatedDate || '2026-10-12'}</strong></span>
+                      <span>
+                        Last Reading:{' '}
+                        <strong className="text-text-main font-medium">
+                          {stationLatestReading?.date && stationLatestReading.date > (selectedBlock.indicators.lastUpdatedDate || '')
+                            ? `${stationLatestReading.date} (${stationLatestReading.stationName})`
+                            : (selectedBlock.indicators.lastUpdatedDate || '2026-10-12')}
+                        </strong>
+                      </span>
                       <span aria-hidden="true">•</span>
                       <span>Data Check: <strong className="uppercase text-text-main font-medium">{selectedBlock.indicators.dataQualityFlag === 'good' ? 'Verified' : selectedBlock.indicators.dataQualityFlag}</strong></span>
                     </div>
@@ -716,10 +778,18 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                     <div className="flex items-baseline justify-between gap-3 text-xs">
                       <span className="text-text-main font-medium">Well Depth:</span>
                       <span className="font-bold text-text-main text-right tabular-nums">
-                        {selectedBlock.indicators.cgwbWellDepthMbgl !== null ? `${selectedBlock.indicators.cgwbWellDepthMbgl} m deep` : t('monitoring.noData', 'No Data')}
+                        {stationLatestReading?.isExactDistrict
+                          ? `${stationLatestReading.depthMbgl} m deep`
+                          : selectedBlock.indicators.cgwbWellDepthMbgl !== null
+                          ? `${selectedBlock.indicators.cgwbWellDepthMbgl} m deep`
+                          : t('monitoring.noData', 'No Data')}
                       </span>
                     </div>
-                    <span className="text-[11px] text-text-muted block leading-tight">How deep you must dig or drill to reach water (meters below ground).</span>
+                    <span className="text-[11px] text-text-muted block leading-tight">
+                      {stationLatestReading?.isExactDistrict && selectedBlock.indicators.cgwbWellDepthMbgl !== null
+                        ? `Latest digital sensor reading at ${stationLatestReading.stationName} (${stationLatestReading.date}) • Block archive baseline: ${selectedBlock.indicators.cgwbWellDepthMbgl} m.`
+                        : 'How deep you must dig or drill to reach water (meters below ground).'}
+                    </span>
                   </div>
 
                   <div className="space-y-0.5">
@@ -763,38 +833,45 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                   </div>
                 </div>
 
-                {/* Key Driver / Context - Clean text, no pillbox container */}
+                {/* Key Driver / Context - Simple Everyday English */}
                 <div className="space-y-1 pt-1 border-t border-border/60">
-                  <span className="text-xs font-bold text-text-main">Contributing Factors:</span>
+                  <span className="text-xs font-bold text-text-main">Main Reason for Water Stress:</span>
                   <p className="text-xs text-text-muted leading-relaxed">
-                    {selectedBlock.assessment.primaryStressDriver || 'Normal seasonal conditions observed.'}
+                    {(() => {
+                      const raw = selectedBlock.assessment.primaryStressDriver || '';
+                      if (!raw) return 'Normal seasonal water conditions observed.';
+                      return raw
+                        .replace(/Multi-Aquifer Over-Drafting/gi, 'Heavy groundwater pumping from deep wells')
+                        .replace(/Saline-Freshwater Interface Incursion/gi, 'salty water mixing into fresh underground water')
+                        .replace(/Paddy Irrigation Pumping/gi, 'heavy irrigation pumping for paddy and wheat crops')
+                        .replace(/Crystalline Hard-Rock Drawdown/gi, 'falling water levels in hard underground rock')
+                        .replace(/Hard-Rock Aquifer Depletion/gi, 'fast-dropping water in hard-rock wells')
+                        .replace(/Alluvial Over-Extraction/gi, 'heavy tube-well pumping exceeding natural rainwater refill')
+                        .replace(/Anthropogenic Draft/gi, 'heavy farm and town water pumping')
+                        .replace(/Meteorological Precipitation Deficit/gi, 'low monsoon rainfall')
+                        .replace(/Evapotranspiration Stress/gi, 'dry topsoil and high heat loss');
+                    })()}
                   </p>
                 </div>
 
-                {/* Projected Depth Section */}
+                {/* Projected Depth Section (90-Day & 180-Day Forecasts) */}
                 {(() => {
                   if (isForecastLoading) {
                     return (
                       <div className="space-y-1.5 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
-                        <div className="text-xs font-bold text-text-main">90-Day Water Depth Forecast:</div>
-                        <div className="text-[11px] text-text-muted italic">Loading 90-day water depth forecast…</div>
+                        <div className="text-xs font-bold text-text-main">90-Day &amp; 180-Day Water Depth Forecast:</div>
+                        <div className="text-[11px] text-text-muted italic">Loading 90-day and 180-day water depth forecasts…</div>
                       </div>
                     );
                   }
 
-                  const liveForecasts = blockForecast?.forecasts;
-                  const hasLiveForecast = Boolean(blockForecast && blockForecast.modelStatus !== 'unavailable' && Array.isArray(liveForecasts) && liveForecasts.length > 0);
-                  const q1 = hasLiveForecast ? liveForecasts[0] : null;
-                  const isStationMl = Boolean(hasLiveForecast && (blockForecast?.modelIdentifier?.includes('Experimental') || blockForecast?.modelIdentifier?.includes('Station') || blockForecast?.modelIdentifier?.includes('QuantileGB')));
+                  const liveForecasts: any[] = Array.isArray(blockForecast?.forecasts) ? blockForecast.forecasts : [];
+                  const hasLiveForecast = Boolean(blockForecast && blockForecast.modelStatus !== 'unavailable' && liveForecasts.length > 0);
                   const badgeLabel = hasLiveForecast ? (blockForecast?.modelIdentifier?.includes('GlobalBlockAware') ? 'QuantileGB-v2.0' : (blockForecast?.modelIdentifier || 'QuantileGB-v2.0')) : null;
-                  const titleLabel = isStationMl
-                    ? '90-Day Water Depth Forecast:'
-                    : hasLiveForecast
-                    ? 'Projected 90-Day Depth:'
-                    : '90-Day Water Depth Forecast:';
+                  const titleLabel = '90-Day Water Depth Forecast:';
 
                   return (
-                    <div className="space-y-1.5 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
+                    <div className="space-y-2 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-text-main">
                           {titleLabel}
@@ -806,23 +883,31 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                         )}
                       </div>
                       <TermHelp termId="ml_groundwater_forecast" />
-                      {hasLiveForecast && q1 ? (
-                        <div className="space-y-1 text-xs">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <span className="text-text-muted">Expected Water Depth:</span>
-                            <span className="font-bold text-text-main text-right tabular-nums font-mono">
-                              {q1.expectedDepthMbgl} m bgl
-                            </span>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-3 text-[11px] text-text-muted">
-                            <span>Expected Range (P10–P90):</span>
-                            <span className="font-mono text-right tabular-nums">
-                              [{q1.uncertaintyInterval?.lowerBoundP10Mbgl ?? '—'} to {q1.uncertaintyInterval?.upperBoundP90Mbgl ?? '—'} m]
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-text-muted italic">
-                            {q1.targetSeason}
-                          </div>
+                      {hasLiveForecast ? (
+                        <div className="space-y-2 text-xs">
+                          {liveForecasts.map((fc, idx) => (
+                            <div key={fc.horizonDays || idx} className="bg-subtle/50 p-2 border border-border/70 space-y-1">
+                              <div className="font-semibold text-primary text-[11px]">
+                                {fc.horizonDays ? `${fc.horizonDays}-Day Forecast` : `Horizon ${idx + 1}`}
+                                {blockForecast?.stationName ? ` (${blockForecast.stationName})` : ''}
+                              </div>
+                              <div className="flex items-baseline justify-between gap-3">
+                                <span className="text-text-muted">Expected Water Depth:</span>
+                                <span className="font-bold text-text-main text-right tabular-nums font-mono">
+                                  {fc.expectedDepthMbgl} m bgl
+                                </span>
+                              </div>
+                              <div className="flex items-baseline justify-between gap-3 text-[11px] text-text-muted">
+                                <span>Expected Range (P10–P90):</span>
+                                <span className="font-mono text-right tabular-nums">
+                                  [{fc.uncertaintyInterval?.lowerBoundP10Mbgl ?? '—'} to {fc.uncertaintyInterval?.upperBoundP90Mbgl ?? '—'} m]
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-text-muted italic">
+                                {fc.targetSeason}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       ) : (
                         <div className="text-[11px] text-text-muted italic bg-subtle/50 p-2 border border-border">

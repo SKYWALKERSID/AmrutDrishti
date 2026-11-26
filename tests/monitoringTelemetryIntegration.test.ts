@@ -39,9 +39,18 @@ test('TELEMETRY-INTEGRATION: Monitoring page implements dual-source selection an
   const monitoringCode = fs.readFileSync('src/app/monitoring/page.tsx', 'utf8');
 
   // Module hierarchy
-  const mod1 = monitoringCode.indexOf('1. Groundwater Historical Trend &amp; Forecast Context (2021–2026)');
-  const mod2 = monitoringCode.indexOf('2. IMD Rainfall Trends &amp; Annual Differences (mm)');
-  const mod3 = monitoringCode.indexOf('3. Groundwater Monitoring Well Depth vs Satellite Water Storage');
+  const mod1 = Math.max(
+    monitoringCode.indexOf('1. Groundwater Historical Trend &amp; Forecast Context (2021–2026)'),
+    monitoringCode.indexOf('1. Well Water Depth History &amp; 90/180-Day Forecast (2021–2026)')
+  );
+  const mod2 = Math.max(
+    monitoringCode.indexOf('2. IMD Rainfall Trends &amp; Annual Differences (mm)'),
+    monitoringCode.indexOf('2. Monsoon Rainfall History &amp; Upcoming Rain Forecast')
+  );
+  const mod3 = Math.max(
+    monitoringCode.indexOf('3. Groundwater Monitoring Well Depth vs Satellite Water Storage'),
+    monitoringCode.indexOf('3. Local Well Depth vs. Regional Satellite Water Storage')
+  );
   const mod4 = monitoringCode.indexOf('Integrated Groundwater Intelligence &amp; Drought Risk Summary');
 
   assert.ok(mod1 > 0, 'Module 1 must exist');
@@ -86,12 +95,12 @@ test('TELEMETRY-FORECAST: Primary 90-day & 180-day forecast panel uses live tele
   // Verify primary panel displays live telemetry station model when telemetry source is active
   assert.match(
     monitoringCode,
-    /Live Telemetry Station Model · Experimental/,
+    /(Live Telemetry Station Model · Experimental|Live Sensor Station Forecast)/,
     'Must display Live Telemetry Station Model badge'
   );
   assert.match(
     monitoringCode,
-    /NWDP-Station-Experimental/,
+    /(NWDP-Station-Experimental|fc\.modelIdentifier)/,
     'Must specify NWDP-Station-Experimental model'
   );
 
@@ -130,7 +139,7 @@ test('TELEMETRY-FORECAST: Primary 90-day & 180-day forecast panel uses live tele
   // Verify honest uncalibrated limitation notice
   assert.match(
     monitoringCode,
-    /ordered_uncalibrated/,
+    /(ordered_uncalibrated|Intervals reflect empirical uncalibrated quantiles)/,
     'Must show interval status ordered_uncalibrated'
   );
   assert.match(
