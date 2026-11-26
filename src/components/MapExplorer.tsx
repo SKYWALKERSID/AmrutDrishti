@@ -72,7 +72,7 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
           setTelemetryStations(json.stations);
         }
       })
-      .catch(() => { });
+      .catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -94,7 +94,7 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
         // 1. Identify compatible telemetry station for this block
         const targetState = normalizeStateName(currentSelectedBlock.state);
         const targetDistrict = currentSelectedBlock.districtName;
-
+        
         let matchedStation = telemetryStations.find(s =>
           normalizeStateName(s.state).toLowerCase() === targetState.toLowerCase() &&
           s.district?.trim().toLowerCase() === targetDistrict?.trim().toLowerCase()
@@ -481,46 +481,51 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() => setActiveLayer('risk')}
-                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'risk'
+                className={`px-3 py-1.5 text-xs transition-colors ${
+                  activeLayer === 'risk'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                  }`}
+                }`}
               >
                 {t('layer.risk', 'Water Stress Status')}
               </button>
               <button
                 onClick={() => setActiveLayer('wells')}
-                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'wells'
+                className={`px-3 py-1.5 text-xs transition-colors ${
+                  activeLayer === 'wells'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                  }`}
+                }`}
               >
                 {t('layer.wells', 'Well Depth')}
               </button>
               <button
                 onClick={() => setActiveLayer('rainfall')}
-                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'rainfall'
+                className={`px-3 py-1.5 text-xs transition-colors ${
+                  activeLayer === 'rainfall'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                  }`}
+                }`}
               >
                 {t('layer.rainfall', 'Rainfall Difference')}
               </button>
               <button
                 onClick={() => setActiveLayer('grace')}
-                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'grace'
+                className={`px-3 py-1.5 text-xs transition-colors ${
+                  activeLayer === 'grace'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                  }`}
+                }`}
               >
                 {t('layer.grace', 'Satellite Water Storage')}
               </button>
               <button
                 onClick={() => setActiveLayer('sentinel')}
-                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'sentinel'
+                className={`px-3 py-1.5 text-xs transition-colors ${
+                  activeLayer === 'sentinel'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                  }`}
+                }`}
               >
                 {t('layer.sentinel', 'Green Cover')}
               </button>
@@ -613,12 +618,13 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                     <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">
                       {t('explorer.blockDetails', 'Block Details')}
                     </span>
-                    <span className={`text-xs font-bold ${selectedBlock.riskSeverity === 'severe'
+                    <span className={`text-xs font-bold ${
+                      selectedBlock.riskSeverity === 'severe'
                         ? 'text-red-700'
                         : selectedBlock.riskSeverity === 'watch'
-                          ? 'text-amber-700'
-                          : 'text-emerald-700'
-                      }`}>
+                        ? 'text-amber-700'
+                        : 'text-emerald-700'
+                    }`}>
                       {getSeverityText(selectedBlock.riskSeverity)}
                     </span>
                   </div>
@@ -784,8 +790,8 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                   const titleLabel = isStationMl
                     ? '90-Day Water Depth Forecast:'
                     : hasLiveForecast
-                      ? 'Projected 90-Day Depth:'
-                      : '90-Day Water Depth Forecast:';
+                    ? 'Projected 90-Day Depth:'
+                    : '90-Day Water Depth Forecast:';
 
                   return (
                     <div className="space-y-1.5 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
@@ -836,12 +842,13 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                         <span className="font-bold text-text-main text-[11px] uppercase tracking-wider">
                           Drought Risk &amp; Intelligence:
                         </span>
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${intel.droughtRisk.category === 'Severe Drought Watch'
+                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+                          intel.droughtRisk.category === 'Severe Drought Watch'
                             ? 'bg-red-50 text-red-800 border-red-300'
                             : intel.droughtRisk.category === 'Watch / Moderate Deficit'
-                              ? 'bg-amber-50 text-amber-800 border-amber-300'
-                              : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                          }`}>
+                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                            : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                        }`}>
                           {intel.droughtRisk.category}
                         </span>
                       </div>
@@ -907,12 +914,13 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                           {blk.districtName}, {blk.state}
                         </div>
                       </div>
-                      <span className={`text-[11px] font-semibold ${blk.riskSeverity === 'severe'
+                      <span className={`text-[11px] font-semibold ${
+                        blk.riskSeverity === 'severe'
                           ? 'text-risk-severe'
                           : blk.riskSeverity === 'watch'
-                            ? 'text-risk-watch'
-                            : 'text-risk-normal'
-                        }`}>
+                          ? 'text-risk-watch'
+                          : 'text-risk-normal'
+                      }`}>
                         {getSeverityText(blk.riskSeverity)}
                       </span>
                     </button>
