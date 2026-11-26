@@ -565,17 +565,6 @@ function InterventionsContent() {
         )}
       </div>
 
-      {/* Simple Plain-English 5-Question Guide */}
-      <WhatAmILookingAt
-        title="💡 How does this Water Action & Schemes page work?"
-        what="A simple two-step workspace that connects your block's water problem (Step 1) to real government water schemes and local project proposals (Step 2)."
-        meaning="When a block has falling well water or low rain, different government schemes fund different solutions—such as deepening village ponds, building check dams, or protecting drinking water wells."
-        whyCare="Instead of guessing which scheme to apply for, officers and panchayat leaders can immediately see which schemes match their block's water readings and how much funding is typically available."
-        recentAndReliable="Recommendations are matched directly against Central Ground Water Board (CGWB) well readings, India Meteorological Department (IMD) rainfall numbers, and 90-day water depth forecasts."
-        nextSteps="1. Choose your block in Step 1 below to see its water situation and 4 scheme suggestions. 2. Click 'Use This Scheme' on any card to pre-fill a proposal, or review existing proposals in Step 2."
-        initiallyOpen={false}
-      />
-
       {/* ===================================================================== */}
       {/* STEP 1: BLOCK DIAGNOSIS & SUGGESTED GOVERNMENT SCHEMES                */}
       {/* ===================================================================== */}
@@ -1158,6 +1147,17 @@ function InterventionsContent() {
           </div>
         </div>
       </section>
+
+      {/* Simple Plain-English 5-Question Guide (At the bottom of the page before Footer) */}
+      <WhatAmILookingAt
+        title="💡 How does this Water Action & Schemes page work?"
+        what="A simple two-step workspace that connects your block's water problem (Step 1) to real government water schemes and local project proposals (Step 2)."
+        meaning="When a block has falling well water or low rain, different government schemes fund different solutions—such as deepening village ponds, building check dams, or protecting drinking water wells."
+        whyCare="Instead of guessing which scheme to apply for, officers and panchayat leaders can immediately see which schemes match their block's water readings and how much funding is typically available."
+        recentAndReliable="Recommendations are matched directly against Central Ground Water Board (CGWB) well readings, India Meteorological Department (IMD) rainfall numbers, and 90-day water depth forecasts."
+        nextSteps="1. Choose your block in Step 1 above to see its water situation and 4 scheme suggestions. 2. Click 'Draft Proposal with This Scheme' on any card to pre-fill a proposal, or review existing proposals in Step 2."
+        initiallyOpen={false}
+      />
 
       {/* Create New Proposal Modal */}
       {showNewModal && !isReadOnly && (
