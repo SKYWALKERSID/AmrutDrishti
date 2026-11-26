@@ -51,22 +51,6 @@ export default function DataSourcesPage() {
         <p className="mt-1.5 max-w-3xl text-xs sm:text-sm leading-relaxed text-text-muted">
           {t('datasources.subtitle', "See where our well, rainfall, and satellite numbers come from, how often each source updates, and what area each reading covers.")}
         </p>
-
-        {/* Compact Coverage Strip + Collapsible Scope Details */}
-        <div className="mt-4 p-3 bg-emerald-50/70 border border-emerald-300 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <strong>Covered States (9 Focus States):</strong> Karnataka, Telangana, Tamil Nadu, Madhya Pradesh, Rajasthan, Haryana, Punjab, Meghalaya, and Tripura.
-          </div>
-          <details className="text-[11px] text-emerald-800">
-            <summary className="cursor-pointer font-semibold underline hover:text-emerald-950 select-none">
-              Scope &amp; Update Rules
-            </summary>
-            <div className="mt-2 pt-2 border-t border-emerald-200 space-y-1">
-              <p><strong>Excluded States:</strong> Assam, Sikkim, Uttar Pradesh, and Arunachal Pradesh are excluded from active navigation and summaries.</p>
-              <p><strong>Update Schedules:</strong> Well sensors update every 1–6 hours, rainfall updates daily, crop satellites every 5 days, gravity satellites monthly, and CGWB block assessments annually.</p>
-            </div>
-          </details>
-        </div>
       </div>
 
       {/* Simple 3-Number Summary Bar */}
