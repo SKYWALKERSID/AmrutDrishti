@@ -4,7 +4,7 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
   // Priority State Interventions (Madhya Pradesh)
   {
     id: 'prop_tikamgarh_01',
-    title: 'Check Dam & Piezometer Network Augmentation at Kundeshwar Catchment',
+    title: 'Check Dam & Well Monitoring Expansion at Kundeshwar',
     blockId: 'blk_tikamgarh_main',
     blockName: 'Tikamgarh',
     districtName: 'Tikamgarh',
@@ -15,8 +15,8 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
     targetVillage: 'Kundeshwar & Dhonga Panchayats',
     estimatedCostInr: 2200000,
     beneficiariesCount: 4800,
-    evidenceRationale: 'Deficit monsoon (-235mm rainfall anomaly) paired with CGWB well depth reaching 14.8m bgl (-0.62m/yr trend). Weathered granite aquifer shows rapid post-monsoon water table decline.',
-    missingEvidenceNotes: 'Requires core-drilling lithology check to confirm fracture zone depth before final masonry foundation approval.',
+    evidenceRationale: 'Monsoon rainfall was 235 mm below normal and well water has dropped to 14.8 meters deep (falling by 0.62 meters per year). Local wells are drying up quickly after the rainy season.',
+    missingEvidenceNotes: 'Need to check underground rock depth at the site before finalizing the check dam foundation.',
     reviewOwnerRole: 'district_collector',
     reviewOwnerName: 'District Magistrate / Collector Office, Tikamgarh',
     status: 'under_review',
@@ -27,19 +27,19 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
         authorName: 'R. K. Sharma',
         authorRole: 'bdo',
         date: '2026-10-02',
-        text: 'Initial proposal drafted following Gram Sabha resolution at Kundeshwar.'
+        text: 'Proposal prepared after the village Gram Sabha meeting at Kundeshwar.'
       },
       {
         authorName: 'Dr. V. P. Singh',
         authorRole: 'environmental_analyst',
         date: '2026-10-04',
-        text: 'Satellite TWSA anomaly (-7.2cm) corroborates deep soil dryness. Recommended site selection alignment with Sentinel NDWI surface water map.'
+        text: 'Satellite data also shows dry soil and low regional water storage (-7.2 cm). Good location for a check dam.'
       }
     ]
   },
   {
     id: 'prop_chhatarpur_02',
-    title: 'Amrit Sarovar Desilting & Artificial Recharge Shaft at Rajnagar',
+    title: 'Village Pond Deepening & Rainwater Recharge Well at Rajnagar',
     blockId: 'blk_rajnagar',
     blockName: 'Rajnagar',
     districtName: 'Chhatarpur',
@@ -50,8 +50,8 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
     targetVillage: 'Khajuraho Rural / Rajnagar Ward 4',
     estimatedCostInr: 3100000,
     beneficiariesCount: 6200,
-    evidenceRationale: 'Sentinel-2 NDWI indicates 42% reduction in surface water area of traditional lake. Soil moisture at 0.12 m³/m³ with 15.1m bgl well depth.',
-    missingEvidenceNotes: 'Hydraulic conductivity test needed for recharge shaft injection rate estimation.',
+    evidenceRationale: 'Satellite images show the traditional village lake has shrunk by 42%. Topsoil is dry and nearby well water has dropped to 15.1 meters deep.',
+    missingEvidenceNotes: 'Need a simple soil soaking test to check how fast the recharge well can take in rainwater.',
     reviewOwnerRole: 'bdo',
     reviewOwnerName: 'Block Development Office, Rajnagar',
     status: 'field_verification_requested',
@@ -62,19 +62,19 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
         authorName: 'Suresh Kumar Patel',
         authorRole: 'jal_samiti',
         date: '2026-09-29',
-        text: 'Pond desilting will restore 14,000 cu.m storage before next monsoon.'
+        text: 'Removing mud from the pond will add 14,000 cubic meters of water storage before the next monsoon.'
       },
       {
         authorName: 'BDO Rajnagar',
         authorRole: 'bdo',
         date: '2026-10-05',
-        text: 'Assigned Assistant Engineer for hydrogeological field survey.'
+        text: 'Sent the Assistant Engineer to inspect the pond site.'
       }
     ]
   },
   {
     id: 'prop_baldeogarh_03',
-    title: 'Deep Infiltration Trench & Borewell Recharge Array',
+    title: 'Rainwater Soaking Trenches & Borewell Recharge Pits',
     blockId: 'blk_baldeogarh',
     blockName: 'Baldeogarh',
     districtName: 'Tikamgarh',
@@ -85,8 +85,8 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
     targetVillage: 'Baldeogarh Rural & Majna Catchment',
     estimatedCostInr: 1400000,
     beneficiariesCount: 3100,
-    evidenceRationale: 'Severe stress score driven by 15.8m bgl depth and intense agricultural extraction during Rabi wheat sowing.',
-    missingEvidenceNotes: 'None. MGNREGA job-card labor pool verified.',
+    evidenceRationale: 'High water stress caused by 15.8-meter deep well levels and heavy groundwater pumping for winter wheat crops.',
+    missingEvidenceNotes: 'None. Village MGNREGA workers are ready to start.',
     reviewOwnerRole: 'bdo',
     reviewOwnerName: 'BDO Baldeogarh',
     status: 'approved',
@@ -97,13 +97,13 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
         authorName: 'Smt. Sunita Devi',
         authorRole: 'gram_pradhan',
         date: '2026-09-20',
-        text: 'Panchayat approved 80 job card workers for trench digging.'
+        text: 'Gram Panchayat approved 80 local workers for digging rainwater trenches.'
       },
       {
         authorName: 'BDO Baldeogarh',
         authorRole: 'bdo',
         date: '2026-10-01',
-        text: 'Sanctioned under NRM allocation.'
+        text: 'Approved under MGNREGA water conservation funds.'
       }
     ]
   },
@@ -111,7 +111,7 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
   // Punjab (Over-Exploited Red Zone)
   {
     id: 'prop_punjab_khanna_01',
-    title: 'Paddy Direct-Seeded Rice (DSR) Transition & Submersible Metering Infrastructure',
+    title: 'Water-Saving Rice Sowing (DSR) & Farm Pump Water Meters',
     blockId: 'blk_ludhiana_khanna',
     blockName: 'Khanna',
     districtName: 'Ludhiana',
@@ -122,8 +122,8 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
     targetVillage: 'Alour & Bhamaddi Gram Panchayats',
     estimatedCostInr: 2500000,
     beneficiariesCount: 5200,
-    evidenceRationale: 'Official CGWB/NWIC well depth is 24.18m bgl with -0.92 m/yr continuous decline and Stage of Extraction exceeding 165%. Urgent demand-side intervention required.',
-    missingEvidenceNotes: 'Piezometric pressure transducer installation in deeper alluvial aquifer layers.',
+    evidenceRationale: 'Well water is already 24.18 meters deep and dropping by nearly 1 meter (0.92 m) every year due to heavy crop pumping. Urgent water-saving farming methods are needed.',
+    missingEvidenceNotes: 'Need to install a deeper well sensor to track underground water recovery.',
     reviewOwnerRole: 'district_collector',
     reviewOwnerName: 'Deputy Commissioner / Collector Office, Ludhiana',
     status: 'under_review',
@@ -134,7 +134,7 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
         authorName: 'DC Ludhiana Office',
         authorRole: 'district_collector',
         date: '2026-10-08',
-        text: 'Priority block flagged for underground pipeline irrigation and laser leveling subsidy.'
+        text: 'Priority block selected for underground irrigation pipes and water-saving farming support.'
       }
     ]
   },
@@ -142,7 +142,7 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
   // Rajasthan (Critical Arid Red Zone)
   {
     id: 'prop_rajasthan_dausa_01',
-    title: 'Macro-Catchment Bunding & Rooftop Rainwater Harvesting Structures',
+    title: 'Field Rainwater Bunds & School Rooftop Rainwater Tanks',
     blockId: 'blk_dausa_lalsot',
     blockName: 'Dausa',
     districtName: 'Dausa',
@@ -153,8 +153,8 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
     targetVillage: 'Bhandarej & Sainthal Belt',
     estimatedCostInr: 1800000,
     beneficiariesCount: 4100,
-    evidenceRationale: 'Critical water level depth of 28.4m bgl in older alluvium quartzite contact zone, accompanied by severe rainfall anomaly (-240mm).',
-    missingEvidenceNotes: 'Topographic contour elevation survey for check bund placement.',
+    evidenceRationale: 'Water table is very deep at 28.4 meters below ground, and monsoon rainfall was 240 mm below normal.',
+    missingEvidenceNotes: 'Need a basic land slope check to place the field bunds in the best spots.',
     reviewOwnerRole: 'district_collector',
     reviewOwnerName: 'District Collectorate, Dausa',
     status: 'approved',
@@ -165,7 +165,7 @@ export const INITIAL_INTERVENTIONS: InterventionProposal[] = [
         authorName: 'BDO Dausa',
         authorRole: 'bdo',
         date: '2026-10-05',
-        text: 'MGNREGA water conservation approval granted by District Council.'
+        text: 'Approved by District Council under MGNREGA water conservation works.'
       }
     ]
   }

@@ -141,18 +141,18 @@ export default function OverviewDashboard() {
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted mb-2">
             <span className="font-semibold text-text-main">
-              National Groundwater Telemetry
+              India Groundwater Overview
             </span>
             <span aria-hidden="true">•</span>
-            <span>Observation Cutoff: {freshnessInfo.lastObservedDate || '2026-10-12'}</span>
+            <span>Latest Reading: {freshnessInfo.lastObservedDate || '2026-10-12'}</span>
             <span aria-hidden="true">•</span>
-            <span>CGWB / NWIC / NASA JPL Feeds</span>
+            <span>CGWB Wells • IMD Rain • NASA Satellites</span>
           </div>
           <h1 className="dbim-heading-1 text-text-main flex items-center gap-2 flex-wrap">
-            {t('overview.title', 'Groundwater Overview & Telemetry Status')}
+            {t('overview.title', 'Groundwater Overview & Block Directory')}
           </h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1.5 max-w-3xl leading-relaxed">
-            {t('overview.subtitle', 'Multi-source groundwater intelligence synthesizing verified Central Ground Water Board (CGWB) telemetry, NWIC feeds, IMD precipitation baselines, and satellite storage anomalies across nine monitored states in four project regions.')}
+            {t('overview.subtitle', 'Compare current well water depths, monsoon rainfall differences, and satellite water storage across all 43 monitored blocks in 9 focus states.')}
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -170,17 +170,6 @@ export default function OverviewDashboard() {
           </Link>
         </div>
       </div>
-
-      {/* 5-Question Guide Card: Making the Overview Page Self-Explanatory */}
-      <WhatAmILookingAt
-        title={t('overview.guide.title', '💡 What am I looking at on this Overview page?')}
-        what={t('overview.guide.what', 'A nationwide directory of all 43 monitored administrative blocks across 9 focus states, showing recent water level measurements, rainfall trends, and upcoming forecasts.')}
-        meaning={t('overview.guide.meaning', 'It highlights which regions have critically falling water levels (Severe Stress), moderate concerns (Watch), or stable conditions (Normal).')}
-        whyCare={t('overview.guide.whyCare', 'Block development officers and district magistrates can immediately identify where emergency water tankers, crop advisories, or recharge structures will be needed.')}
-        recentAndReliable={t('overview.guide.recent', 'Observations are gathered from Central Ground Water Board (CGWB) digital recorders, state groundwater departments, and IMD weather stations. Last verified observation cutoff: October 2026.')}
-        nextSteps={t('overview.guide.next', "Filter by your state and district in the dropdowns below, check whether water is dropping, and click 'Inspect in GIS' to explore detailed local maps.")}
-        initiallyOpen={false}
-      />
 
       {/* Priority Geographic Coverage Indicator */}
       <div className="text-xs text-text-muted flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
@@ -344,10 +333,10 @@ export default function OverviewDashboard() {
         <div className="p-4 border-b border-border bg-subtle/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-text-main">
-              {t('overview.tableTitle', 'Administrative Block Groundwater & Hydrogeological Directory')}
+              {t('overview.tableTitle', 'Monitored Blocks Directory (43 Blocks across 9 States)')}
             </h2>
             <p className="text-[11px] text-text-muted mt-0.5">
-              {t('overview.tableSubtitle', 'Displays verified CGWB/NWIC observed telemetry, descriptive GSS heuristic baseline, and QuantileGB-v2.0 statistical forecasts or empirical projections where available.')}
+              {t('overview.tableSubtitle', 'Shows current well water depth, water stress score (0–100), monsoon rainfall difference, and regional satellite water storage change.')}
             </p>
           </div>
           <span className="text-[11px] text-text-muted shrink-0">
@@ -361,12 +350,12 @@ export default function OverviewDashboard() {
               <tr className="border-b border-border bg-subtle/60 text-text-muted font-bold text-[11px] uppercase tracking-wider">
                 <th className="py-2.5 px-3 text-left">{t('overview.thStateDistrict', 'State & District')}</th>
                 <th className="py-2.5 px-3 text-left">{t('overview.thBlock', 'Block Name')}</th>
-                <th className="py-2.5 px-3 text-left">{t('overview.thSeverity', 'Stress Severity')}</th>
-                <th className="py-2.5 px-3 text-right">{t('overview.thGss', 'Descriptive GSS')}</th>
+                <th className="py-2.5 px-3 text-left">{t('overview.thSeverity', 'Water Stress')}</th>
+                <th className="py-2.5 px-3 text-right">{t('overview.thGss', 'Stress Score (0–100)')}</th>
                 <th className="py-2.5 px-3 text-right">{t('overview.thWellDepth', 'Well Depth (m bgl)')}</th>
-                <th className="py-2.5 px-3 text-right">{t('overview.thProjected', 'Projected Depth Q1 (m bgl)')}</th>
-                <th className="py-2.5 px-3 text-right">{t('overview.thRainfall', 'Rainfall Anomaly')}</th>
-                <th className="py-2.5 px-3 text-right">{t('overview.thGrace', 'GRACE TWSA')}</th>
+                <th className="py-2.5 px-3 text-right">{t('overview.thProjected', '90-Day Forecast')}</th>
+                <th className="py-2.5 px-3 text-right">{t('overview.thRainfall', 'Rainfall Difference')}</th>
+                <th className="py-2.5 px-3 text-right">{t('overview.thGrace', 'Satellite Water Change')}</th>
                 <th className="py-2.5 px-3 text-right">{t('overview.thAction', 'Action')}</th>
               </tr>
             </thead>
@@ -435,6 +424,17 @@ export default function OverviewDashboard() {
           </table>
         </div>
       </div>
+
+      {/* 5-Question Guide Card (Placed at bottom before Footer) */}
+      <WhatAmILookingAt
+        title={t('overview.guide.title', '💡 What am I looking at on this Overview page?')}
+        what={t('overview.guide.what', 'A nationwide directory of all 43 monitored administrative blocks across 9 focus states, showing recent water level measurements, rainfall trends, and upcoming forecasts.')}
+        meaning={t('overview.guide.meaning', 'It highlights which regions have critically falling water levels (High Concern), moderate concerns (Needs Checking), or stable conditions (Low Concern).')}
+        whyCare={t('overview.guide.whyCare', 'Block development officers and district magistrates can immediately identify where emergency water tankers, crop advisories, or recharge structures will be needed.')}
+        recentAndReliable={t('overview.guide.recent', 'Observations are gathered from Central Ground Water Board (CGWB) digital recorders, state groundwater departments, and IMD weather stations. Last verified observation cutoff: October 2026.')}
+        nextSteps={t('overview.guide.next', "Filter by your state and district in the dropdowns above, check whether water is dropping, and click 'View in GIS' to explore detailed local maps.")}
+        initiallyOpen={false}
+      />
     </div>
   );
 }

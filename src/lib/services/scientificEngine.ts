@@ -231,8 +231,8 @@ export function evaluateGroundwaterIntelligence(indicators: {
 }): GroundwaterIntelligenceResult {
   // 1. Drought Risk Category (Rule-based Meteorological + Hydrological Indicators)
   let droughtCategory: GroundwaterIntelligenceResult['droughtRisk']['category'] = 'Normal / Low Risk';
-  let basis = 'Observed rainfall and groundwater levels within seasonal baseline bounds.';
-  let ruleExplanation = 'Evaluated using 3-month SPI and monsoon rainfall anomaly against state 30-year Long Period Average (LPA).';
+  let basis = 'Rainfall and well water levels are within normal seasonal limits.';
+  let ruleExplanation = 'Checked using 3-month rainfall patterns and monsoon rain compared against the 30-year state normal.';
 
   const spi = indicators.spi3Month ?? null;
   const rainDeficit = indicators.rainfallAnomalyMm ?? null;
@@ -241,16 +241,16 @@ export function evaluateGroundwaterIntelligence(indicators: {
 
   if (rainDeficit === null && spi === null && wellDepth === null) {
     droughtCategory = 'Data Gap / Unverified';
-    basis = 'Missing rainfall precipitation and piezometric depth observations.';
-    ruleExplanation = 'Drought risk assessment cannot be computed without observed meteorological or hydrological indicators.';
+    basis = 'Missing rainfall and well depth readings for this block.';
+    ruleExplanation = 'Drought risk cannot be checked until local rainfall or well water readings are available.';
   } else if ((spi !== null && spi < -1.5) || (rainDeficit !== null && rainDeficit <= -250)) {
     droughtCategory = 'Severe Drought Watch';
-    basis = `Significant monsoon deficit (${rainDeficit !== null ? `${rainDeficit} mm` : 'N/A'}${spi !== null ? `, SPI: ${spi}` : ''}) threatening aquifer replenishment.`;
-    ruleExplanation = 'Meteorological drought criteria met (SPI < -1.5 or rainfall deficit >= 250 mm). High risk of uncompensated seasonal drawdown.';
+    basis = `Large monsoon rain shortfall (${rainDeficit !== null ? `${rainDeficit} mm` : 'N/A'}${spi !== null ? `, Dryness Index: ${spi}` : ''}) reducing natural groundwater refill.`;
+    ruleExplanation = 'Monsoon rainfall was 250+ mm below normal. High risk of wells dropping further without rainwater recharge.';
   } else if ((spi !== null && spi < -0.5) || (rainDeficit !== null && rainDeficit < -100) || (trend !== null && trend < -0.3)) {
     droughtCategory = 'Watch / Moderate Deficit';
-    basis = `Moderate precipitation deficit (${rainDeficit !== null ? `${rainDeficit} mm` : 'N/A'}) or active piezometric drawdown (${trend !== null ? `${trend} m/yr` : 'unverified'}).`;
-    ruleExplanation = 'Indicators signal moisture deficit or downward water-table gradient requiring water-use monitoring.';
+    basis = `Moderate rain shortfall (${rainDeficit !== null ? `${rainDeficit} mm` : 'N/A'}) or falling well water levels (${trend !== null ? `${trend} m/yr` : 'unverified'}).`;
+    ruleExplanation = 'Readings show lower-than-normal rain or a dropping water table that needs close monitoring.';
   }
 
   // 2. Water Availability & Storage Limitations
@@ -265,39 +265,39 @@ export function evaluateGroundwaterIntelligence(indicators: {
     direction = wellDepth > 15 ? 'depleting' : 'stable';
   }
 
-  const storageLimitationNotice = 'Absolute groundwater volume (m³ or BCM) cannot be determined without physical aquifer boundary surveys, verified specific yield (Sy), and saturated thickness. AMRUT DRISHTI strictly reports piezometric trends (m bgl) and relative stress indices to prevent false precision.';
+  const storageLimitationNotice = 'Absolute groundwater volume (in cubic meters) cannot be calculated from well depth alone without local rock-layer surveys. AMRUT DRISHTI reports how deep well water is (m bgl) and whether it is rising or falling.';
 
   // 3. Recharge & Anomaly Intelligence
   let rechargePotential: GroundwaterIntelligenceResult['rechargeIntelligence']['rechargePotential'] = 'unverified';
-  let naturalReplenishmentSummary = 'Recharge potential unverified due to missing rainfall or soil moisture observations.';
+  let naturalReplenishmentSummary = 'Natural refill potential cannot be checked because rainfall readings are missing.';
   if (rainDeficit !== null) {
     if (rainDeficit >= 0) {
       rechargePotential = 'favorable';
-      naturalReplenishmentSummary = `Normal to surplus rainfall (+${rainDeficit} mm) provides potential hydrological conditions favorable for natural infiltration, subject to local lithology and runoff.`;
+      naturalReplenishmentSummary = `Normal or extra rain (+${rainDeficit} mm) gives good conditions for rainwater to soak into the ground and refill wells.`;
     } else if (rainDeficit > -150) {
       rechargePotential = 'moderate';
-      naturalReplenishmentSummary = `Moderate rainfall shortfall (${rainDeficit} mm); potential recharge expected to be subdued.`;
+      naturalReplenishmentSummary = `Moderate rain shortfall (${rainDeficit} mm); natural refilling of underground water will be slower than normal.`;
     } else {
       rechargePotential = 'depleted';
-      naturalReplenishmentSummary = `Acute monsoon deficit (${rainDeficit} mm) severely limits natural recharge conditions, accelerating uncompensated seasonal pumping stress.`;
+      naturalReplenishmentSummary = `Heavy monsoon rain shortfall (${rainDeficit} mm) means very little natural rainwater is refilling underground water this season.`;
     }
   }
 
   const twsa = indicators.graceTwsaCm;
   const satelliteTwsaStatus = twsa !== null && twsa !== undefined
-    ? `Regional terrestrial mass anomaly: ${twsa > 0 ? `+${twsa}` : twsa} cm. ${twsa < -5 ? 'Regional storage indicates basin-scale depletion.' : 'Regional mass within normal limits.'}`
-    : 'Regional satellite mass anomaly unavailable.';
+    ? `Regional satellite water change: ${twsa > 0 ? `+${twsa}` : twsa} cm. ${twsa < -5 ? 'Satellite shows regional water storage loss.' : 'Regional water storage is within normal range.'}`
+    : 'Regional satellite water storage reading unavailable.';
 
   // 4. Actionable Summary
   let actionableSummary = '';
   if (droughtCategory === 'Severe Drought Watch') {
-    actionableSummary = 'Prioritize artificial recharge structures (check dams, percolation tanks), activate participatory water budgeting under Atal Bhujal Yojana, and restrict non-essential agricultural dewatering.';
+    actionableSummary = 'Prioritize artificial recharge structures (check dams, percolation tanks), plan village crop-water use under Atal Bhujal Yojana, and avoid wasteful groundwater pumping.';
   } else if (droughtCategory === 'Watch / Moderate Deficit') {
-    actionableSummary = 'Encourage micro-irrigation, desilt existing village water bodies (Amrit Sarovar), and closely monitor multi-quarter ML forecast trajectories.';
+    actionableSummary = 'Use water-saving drip/sprinkler irrigation, clean and deepen village ponds (Amrit Sarovar), and keep watching 90-day well depth forecasts.';
   } else if (droughtCategory === 'Data Gap / Unverified') {
-    actionableSummary = 'Deploy or calibrate local piezometer telemetry before initiating statutory emergency actions or financial sanctions.';
+    actionableSummary = 'Install or check local well water sensors before planning large water projects.';
   } else {
-    actionableSummary = 'Maintain sustainable extraction practices and continue regular seasonal piezometric monitoring.';
+    actionableSummary = 'Continue careful water use and regular seasonal well depth checks.';
   }
 
   return {

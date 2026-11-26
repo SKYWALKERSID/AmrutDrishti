@@ -79,7 +79,7 @@ export function detectIntegratedSituation(
   if (wellDepth === null && rainDeficit === null) {
     return {
       situationType: 'conflicting_or_insufficient_evidence',
-      title: 'Insufficient Evidence / Multi-Sensor Data Gap',
+      title: 'Not Enough Water Data Available Yet',
       severityLevel: 'data_gap',
       affectedUnit: {
         blockId: block.id,
@@ -92,8 +92,8 @@ export function detectIntegratedSituation(
         rainfallAnomalyMm: null,
         dataQualityLimitations
       },
-      situationSummary: 'Required verified groundwater levels and rainfall measurements are unavailable. Pre-feasibility civil works cannot be authorized without local physical surveys.',
-      ruleExplanation: 'Fail-closed protocol enforces data-gap designation when primary hydrogeological and rainfall telemetry are offline.',
+      situationSummary: 'Recent well depth and rainfall readings are missing for this block. Local field checks are needed before starting construction works.',
+      ruleExplanation: 'Well water levels and rainfall measurements are missing, so projects cannot be matched automatically.',
       urgency: 'monitoring_only'
     };
   }
@@ -105,7 +105,7 @@ export function detectIntegratedSituation(
   if (isRainDeficitSevere && isDrawdownSevere) {
     return {
       situationType: 'compounding_drought_and_rapid_drawdown',
-      title: 'Compounding Meteorological Drought & Rapid Aquifer Drawdown',
+      title: 'Low Rainfall & Fast-Dropping Groundwater',
       severityLevel: 'critical',
       affectedUnit: {
         blockId: block.id,
@@ -124,8 +124,8 @@ export function detectIntegratedSituation(
         forecastDeficitProbability: probDeficit,
         dataQualityLimitations
       },
-      situationSummary: `Acute depletion risk: Active water table drop (${wellTrend ? wellTrend + ' m/yr' : 'projected +90d drop'}) compounding with severe rainfall shortfall (${rainDeficit} mm). Natural monsoon replenishment insufficient to stabilize extraction.`,
-      ruleExplanation: 'Dual threshold triggered: Meteorological deficit (SPI <= -1.2 or deficit <= -150mm) intersecting with empirical annual drawdown (>0.4 m/yr) or forward ML depth decline.',
+      situationSummary: `Both monsoon rain is low (${rainDeficit} mm) and well water is dropping fast (${wellTrend ? `${Math.abs(wellTrend)} m deeper per year` : 'falling water table'}). Natural rain is not enough to refill the underground water.`,
+      ruleExplanation: 'Matched because monsoon rain is far below normal (150+ mm deficit) and well water is dropping by more than 0.4 meters per year.',
       urgency: 'immediate'
     };
   }
@@ -134,7 +134,7 @@ export function detectIntegratedSituation(
   if (isDrawdownSevere && !isRainDeficitSevere) {
     return {
       situationType: 'severe_groundwater_drawdown_stable_rain',
-      title: 'Anthropogenic Aquifer Over-Drafting (Pumping Stress)',
+      title: 'Heavy Water Pumping (Water Dropping Despite Normal Rain)',
       severityLevel: 'high',
       affectedUnit: {
         blockId: block.id,
@@ -151,8 +151,8 @@ export function detectIntegratedSituation(
         spi3Month: spi,
         dataQualityLimitations
       },
-      situationSummary: `Groundwater level is depleting rapidly (${wellTrend ? wellTrend + ' m/yr' : 'deepening table'}) despite normal meteorological precipitation (${rainDeficit ?? 0} mm). Indicates demand-driven agricultural or industrial extraction exceeding natural aquifer recharge capacity.`,
-      ruleExplanation: 'High drawdown rate with normal meteorological index isolates extraction over-draft from rainfall shortfall.',
+      situationSummary: `Rain has been close to normal (${rainDeficit ?? 0} mm), but well water is still dropping fast (${wellTrend ? `${Math.abs(wellTrend)} m deeper per year` : 'falling water table'}). More water is being pumped out for farming or daily use than nature can refill.`,
+      ruleExplanation: 'Matched because well water is dropping quickly even though monsoon rainfall was normal.',
       urgency: 'high'
     };
   }
@@ -161,7 +161,7 @@ export function detectIntegratedSituation(
   if (isRainDeficitSevere && !isDrawdownSevere) {
     return {
       situationType: 'acute_meteorological_drought_watch',
-      title: 'Acute Meteorological Drought Advisory',
+      title: 'Low Rainfall Warning (Groundwater Stable for Now)',
       severityLevel: 'moderate',
       affectedUnit: {
         blockId: block.id,
@@ -178,8 +178,8 @@ export function detectIntegratedSituation(
         forecastDeficitProbability: probDeficit,
         dataQualityLimitations
       },
-      situationSummary: `Severe rainfall anomaly (${rainDeficit} mm) detected, but physical groundwater levels remain buffered by regional storage or delayed percolation. Soil moisture depletion and upcoming seasonal drawdown expected.`,
-      ruleExplanation: 'Deficit precipitation criteria met with buffered groundwater table; preventative surface retention warranted.',
+      situationSummary: `This area received much less rain than normal (${rainDeficit} mm). Well water levels are holding steady for now, but saving surface rainwater is important before dry months arrive.`,
+      ruleExplanation: 'Matched because monsoon rain was far below normal while well water depth is still steady.',
       urgency: 'seasonal'
     };
   }
@@ -188,8 +188,8 @@ export function detectIntegratedSituation(
   const isSurplusRain = rainDeficit !== null && rainDeficit >= 50;
   return {
     situationType: 'favorable_recharge_window',
-    title: isSurplusRain ? 'Favorable Monsoon Replenishment & Storage Window' : 'Stable Hydrological Baseline',
-    severityLevel: isSurplusRain ? 'low' : 'low',
+    title: isSurplusRain ? 'Good Rainfall & Natural Recharge Window' : 'Normal & Stable Water Conditions',
+    severityLevel: 'low',
     affectedUnit: {
       blockId: block.id,
       blockName: block.name,
@@ -205,9 +205,9 @@ export function detectIntegratedSituation(
       dataQualityLimitations
     },
     situationSummary: isSurplusRain
-      ? `Surplus precipitation (+${rainDeficit} mm) provides high potential for natural and managed aquifer recharge.`
-      : 'Observed groundwater levels and rainfall measurements remain within normal seasonal baseline variance.',
-    ruleExplanation: 'Hydrological variables indicate baseline stability or positive net infiltration.',
+      ? `Above-normal rain (+${rainDeficit} mm) gives a great opportunity to capture extra rainwater in village ponds and recharge wells.`
+      : 'Groundwater levels and monsoon rainfall are within normal seasonal ranges.',
+    ruleExplanation: 'Well water levels and rainfall are stable or above normal.',
     urgency: 'seasonal'
   };
 }
@@ -236,34 +236,34 @@ export function generateSituationAwareInterventions(
         eligible = true;
         priorityScore = 95;
         urgency = 'immediate';
-        interventionType = 'Emergency Gram Panchayat Water Security Plan & Artificial Recharge Wells';
-        rationale = 'Dual crisis: Rapid drawdown combined with deficient monsoon. Prioritizes community-managed aquifer recharge shafts and demand-side irrigation water rationing.';
+        interventionType = 'Village Water Security Plan & Recharge Wells';
+        rationale = 'Helps villages build recharge wells to push rainwater underground and plan crop water use when both rain is low and wells are dropping.';
         minCost = 1500000;
         maxCost = 2500000;
-        feasibilityConstraints.push('Requires site hydrogeological survey to confirm unconfined aquifer permeable zone.', 'Gram Sabha water budgeting resolution mandatory.');
+        feasibilityConstraints.push('Check local soil and rock layers to make sure water can soak underground.', 'Village Gram Sabha water plan approval needed.');
       } else if (assessment.situationType === 'severe_groundwater_drawdown_stable_rain') {
         eligible = true;
         priorityScore = 88;
         urgency = 'high';
-        interventionType = 'Demand-Side Irrigation Water Budgeting & Piezometer Telemetry';
-        rationale = 'Drawdown driven by pumping over-draft. Immediate demand management and crop-water diversification necessary.';
+        interventionType = 'Demand-Side Irrigation Water Budgeting & Well Monitoring';
+        rationale = 'Since water is dropping from heavy pumping, this helps farmers plan water-saving irrigation and track local well levels.';
         minCost = 1000000;
         maxCost = 2000000;
-        feasibilityConstraints.push('Voluntary community farmer compliance required for water budgeting.');
+        feasibilityConstraints.push('Local farmers need to agree on a shared village crop-water plan.');
       } else if (assessment.situationType === 'conflicting_or_insufficient_evidence') {
         eligible = false;
         priorityScore = 20;
         urgency = 'monitoring_only';
-        interventionType = 'DWLR Telemetry Installation & Hydrogeological Baseline Survey';
-        rationale = 'Groundwater data gap: Telemetry monitoring infrastructure required before scheme eligibility can be evaluated.';
+        interventionType = 'Digital Water Level Telemetry Installation & Local Survey';
+        rationale = 'We need working well sensors and a basic ground check in this block before choosing large construction projects.';
         minCost = 500000;
         maxCost = 1000000;
-        feasibilityConstraints.push('Requires baseline borehole installation.');
+        feasibilityConstraints.push('Install an observation well sensor first.');
       } else {
         eligible = false;
         priorityScore = 35;
-        interventionType = 'Routine Seasonal Water Balance Monitoring';
-        rationale = 'Groundwater drawdown thresholds (<0.4 m/yr) not breached.';
+        interventionType = 'Regular Seasonal Well Monitoring';
+        rationale = 'Water levels are stable right now, so emergency groundwater recharge works are not required under this scheme.';
       }
     }
 
@@ -276,25 +276,25 @@ export function generateSituationAwareInterventions(
         eligible = true;
         priorityScore = 90;
         urgency = 'high';
-        interventionType = 'Deep Desilting, Inlet Channel Re-excavation & Percolation Tank Augmentation';
-        rationale = 'Rainfall deficit requires maximizing runoff capture during intermittent showers to recharge shallow weathered aquifers.';
+        interventionType = 'Deepen Village Ponds & Clear Rainwater Channels';
+        rationale = 'Removing mud (desilting) from village ponds lets them catch and hold as much rainwater as possible during short monsoon showers.';
         minCost = 1200000;
         maxCost = 3500000;
-        feasibilityConstraints.push('Minimum 1-acre traditional water body footprint required.', 'Soil permeability check required to avoid impermeable clay siltation.');
+        feasibilityConstraints.push('Needs an existing village pond of at least 1 acre.', 'Check pond bottom soil so stored water can slowly recharge nearby wells.');
       } else if (assessment.situationType === 'favorable_recharge_window') {
         eligible = true;
         priorityScore = 75;
         urgency = 'seasonal';
-        interventionType = 'Traditional Village Pond Rejuvenation & Spillway Maintenance';
-        rationale = 'Surplus precipitation provides opportune conditions to fill rejuvenated village storage bodies.';
+        interventionType = 'Restore Traditional Village Ponds & Spillways';
+        rationale = 'Good rainfall makes this the best time to repair and fill village ponds so water lasts into the dry season.';
         minCost = 800000;
         maxCost = 2500000;
-        feasibilityConstraints.push('Catchment runoff area protection required.');
+        feasibilityConstraints.push('Keep rainwater inflow channels clear of blockage.');
       } else {
         eligible = true;
         priorityScore = 50;
-        interventionType = 'Standard Amrit Sarovar Village Water Retention Pond';
-        rationale = 'General district rural water body capacity expansion.';
+        interventionType = 'Standard Village Pond Improvement';
+        rationale = 'Expands local pond storage capacity for village and livestock water needs.';
         minCost = 750000;
         maxCost = 2000000;
       }
@@ -306,17 +306,17 @@ export function generateSituationAwareInterventions(
         eligible = true;
         priorityScore = 85;
         urgency = 'immediate';
-        interventionType = 'Contour Trenches, Check Dams, Boulder Bunds & Farm Ponds';
-        rationale = 'Labor-intensive ridge-to-valley treatments to arrest sudden torrential runoff and reduce surface soil moisture evaporation.';
+        interventionType = 'Build Check Dams, Field Bunds & Farm Ponds';
+        rationale = 'Uses local rural labor to build small barriers and trenches that slow down rainwater runoff so it soaks into the soil.';
         minCost = 600000;
         maxCost = 1500000;
-        feasibilityConstraints.push('Slope gradient (>3%) and labor budget availability required.');
+        feasibilityConstraints.push('Needs gently sloping land and active MGNREGA job-card workers in the village.');
       } else {
         eligible = true;
         priorityScore = 55;
         urgency = 'seasonal';
-        interventionType = 'Gully Plugs & Silt Detention Dams';
-        rationale = 'Routine watershed conservation works for rural habitations.';
+        interventionType = 'Small Check Bunds & Soil Conservation Works';
+        rationale = 'Regular village watershed maintenance to prevent soil erosion and help rainwater soak into farmland.';
         minCost = 300000;
         maxCost = 1000000;
       }
@@ -329,17 +329,17 @@ export function generateSituationAwareInterventions(
         eligible = true;
         priorityScore = assessment.situationType === 'compounding_drought_and_rapid_drawdown' ? 92 : 80;
         urgency = 'immediate';
-        interventionType = 'Deep Borewell Source Sustainability & Infiltration Gallery Construction';
-        rationale = `Deep groundwater level (${wellDepth} m bgl) threatens community piped water supply intake. Source sustainability structure required to avert tanker dependency.`;
+        interventionType = 'Protect Deep Drinking Water Borewells & Build Recharge Structures';
+        rationale = `Groundwater is deep (${wellDepth} m below ground), which can cause village drinking water taps to run dry. Builds recharge structures near drinking water wells.`;
         minCost = 2000000;
         maxCost = 5000000;
-        feasibilityConstraints.push('Detailed Project Report (DPR) clearance by PHED required.', 'Water quality testing for fluoride/salinity mandatory.');
+        feasibilityConstraints.push('Needs project approval from the Public Health Engineering Department (PHED).', 'Test drinking water quality for fluoride and salt levels.');
       } else {
         eligible = false;
         priorityScore = 30;
         urgency = 'monitoring_only';
-        interventionType = 'Rural Piped Water Intake Monitoring';
-        rationale = 'Borehole water table is currently within stable yield limits (<= 14m bgl).';
+        interventionType = 'Regular Drinking Water Source Check';
+        rationale = 'Groundwater is shallower than 14 meters, so village drinking water wells are currently within safe depth limits.';
       }
     }
 
@@ -358,11 +358,11 @@ export function generateSituationAwareInterventions(
       responsibleRole: scheme.reviewOwnerRole,
       requiredApprovalAuthority: scheme.reviewOwnerRole === 'district_collector' ? 'District Collector / Magistrate' : 'Block Development Officer (BDO)',
       measurableMonitoringIndicator: scheme.id === 'sch_atal_bhujal'
-        ? 'Seasonal piezometer water table recovery rate (m bgl) & extraction reduction (%)'
+        ? 'Check if well water levels rise after monsoon and less groundwater is pumped'
         : scheme.id === 'sch_jjm'
-        ? 'Daily household functional tap supply liters-per-capita-per-day (LPCD)'
-        : 'Surface water storage volume (cu.m) & satellite NDWI',
-      safeguardNotice: 'Automated Situation-Aware Decision Support — Does NOT automatically authorize expenditure. DPR clearance and field physical verification required.'
+        ? 'Check if household taps provide steady daily drinking water'
+        : 'Check how much water the pond holds after rain',
+      safeguardNotice: 'Automated suggestion only — requires a site survey and official approval before releasing funds.'
     });
   }
 

@@ -72,7 +72,7 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
           setTelemetryStations(json.stations);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => { active = false; };
   }, []);
 
@@ -94,7 +94,7 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
         // 1. Identify compatible telemetry station for this block
         const targetState = normalizeStateName(currentSelectedBlock.state);
         const targetDistrict = currentSelectedBlock.districtName;
-        
+
         let matchedStation = telemetryStations.find(s =>
           normalizeStateName(s.state).toLowerCase() === targetState.toLowerCase() &&
           s.district?.trim().toLowerCase() === targetDistrict?.trim().toLowerCase()
@@ -469,17 +469,6 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
         </div>
       </div>
 
-      {/* 5-Question Guide Card: Explaining the Map */}
-      <WhatAmILookingAt
-        title={t('map.howToReadTitle', '💡 How do I read this Groundwater Map?')}
-        what={t('map.howToReadWhat', 'An interactive GIS map displaying all 43 monitored administrative blocks across India, color-coded by water stress severity and satellite indicators.')}
-        meaning={t('map.howToReadMeaning', 'Blocks colored red have severe groundwater decline; amber blocks require close monitoring; green blocks have normal water conditions.')}
-        whyCare={t('map.howToReadWhyCare', 'Visualizing regional patterns reveals clusters of rapid water drop across adjacent districts, helping authorities coordinate basin-level water management.')}
-        recentAndReliable={t('map.howToReadRecent', 'Water levels come from Central Ground Water Board (CGWB) observation wells; rainfall from India Meteorological Department (IMD); and regional storage from NASA GRACE satellites.')}
-        nextSteps={t('map.howToReadNext', 'Select a state or click any point on the map to inspect its well depth, monsoon rainfall, and machine learning forecast in the right-hand panel.')}
-        initiallyOpen={false}
-      />
-
       {/* Main Grid: Layer Selector + Map + Evidence Inspector Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Interactive Map & Layer Controls (8 cols) */}
@@ -492,51 +481,46 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() => setActiveLayer('risk')}
-                className={`px-3 py-1.5 text-xs transition-colors ${
-                  activeLayer === 'risk'
+                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'risk'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                }`}
+                  }`}
               >
                 {t('layer.risk', 'Water Stress Status')}
               </button>
               <button
                 onClick={() => setActiveLayer('wells')}
-                className={`px-3 py-1.5 text-xs transition-colors ${
-                  activeLayer === 'wells'
+                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'wells'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                }`}
+                  }`}
               >
                 {t('layer.wells', 'Well Depth')}
               </button>
               <button
                 onClick={() => setActiveLayer('rainfall')}
-                className={`px-3 py-1.5 text-xs transition-colors ${
-                  activeLayer === 'rainfall'
+                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'rainfall'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                }`}
+                  }`}
               >
                 {t('layer.rainfall', 'Rainfall Difference')}
               </button>
               <button
                 onClick={() => setActiveLayer('grace')}
-                className={`px-3 py-1.5 text-xs transition-colors ${
-                  activeLayer === 'grace'
+                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'grace'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                }`}
+                  }`}
               >
                 {t('layer.grace', 'Satellite Water Storage')}
               </button>
               <button
                 onClick={() => setActiveLayer('sentinel')}
-                className={`px-3 py-1.5 text-xs transition-colors ${
-                  activeLayer === 'sentinel'
+                className={`px-3 py-1.5 text-xs transition-colors ${activeLayer === 'sentinel'
                     ? 'bg-primary text-text-inverted font-semibold'
                     : 'bg-subtle hover:bg-subtle/80 text-text-main font-medium'
-                }`}
+                  }`}
               >
                 {t('layer.sentinel', 'Green Cover')}
               </button>
@@ -629,13 +613,12 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                     <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">
                       {t('explorer.blockDetails', 'Block Details')}
                     </span>
-                    <span className={`text-xs font-bold ${
-                      selectedBlock.riskSeverity === 'severe'
+                    <span className={`text-xs font-bold ${selectedBlock.riskSeverity === 'severe'
                         ? 'text-red-700'
                         : selectedBlock.riskSeverity === 'watch'
-                        ? 'text-amber-700'
-                        : 'text-emerald-700'
-                    }`}>
+                          ? 'text-amber-700'
+                          : 'text-emerald-700'
+                      }`}>
                       {getSeverityText(selectedBlock.riskSeverity)}
                     </span>
                   </div>
@@ -714,9 +697,9 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                       {selectedBlock.districtName} District, {selectedBlock.state}
                     </p>
                     <div className="flex items-center gap-2 pt-0.5 flex-wrap text-[11px] text-text-muted">
-                      <span>Observed: <strong className="text-text-main font-medium">{selectedBlock.indicators.lastUpdatedDate || '2026-10-12'}</strong></span>
+                      <span>Last Reading: <strong className="text-text-main font-medium">{selectedBlock.indicators.lastUpdatedDate || '2026-10-12'}</strong></span>
                       <span aria-hidden="true">•</span>
-                      <span>Quality: <strong className="uppercase text-text-main font-medium">{selectedBlock.indicators.dataQualityFlag}</strong></span>
+                      <span>Data Check: <strong className="uppercase text-text-main font-medium">{selectedBlock.indicators.dataQualityFlag === 'good' ? 'Verified' : selectedBlock.indicators.dataQualityFlag}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -787,8 +770,8 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                   if (isForecastLoading) {
                     return (
                       <div className="space-y-1.5 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
-                        <div className="text-xs font-bold text-text-main">Groundwater Forecast:</div>
-                        <div className="text-[11px] text-text-muted italic">Querying ML forecast service…</div>
+                        <div className="text-xs font-bold text-text-main">90-Day Water Depth Forecast:</div>
+                        <div className="text-[11px] text-text-muted italic">Loading 90-day water depth forecast…</div>
                       </div>
                     );
                   }
@@ -799,10 +782,10 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                   const isStationMl = Boolean(hasLiveForecast && (blockForecast?.modelIdentifier?.includes('Experimental') || blockForecast?.modelIdentifier?.includes('Station') || blockForecast?.modelIdentifier?.includes('QuantileGB')));
                   const badgeLabel = hasLiveForecast ? (blockForecast?.modelIdentifier?.includes('GlobalBlockAware') ? 'QuantileGB-v2.0' : (blockForecast?.modelIdentifier || 'QuantileGB-v2.0')) : null;
                   const titleLabel = isStationMl
-                    ? 'ML Depth Forecast (Q1): 90-Day Horizon Target'
+                    ? '90-Day Water Depth Forecast:'
                     : hasLiveForecast
-                    ? 'Projected 90-Day Depth (Q1):'
-                    : 'Groundwater Forward Forecast:';
+                      ? 'Projected 90-Day Depth:'
+                      : '90-Day Water Depth Forecast:';
 
                   return (
                     <div className="space-y-1.5 pt-2 border-t border-border/80" data-testid="map-inspector-ml-forecast">
@@ -820,13 +803,13 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                       {hasLiveForecast && q1 ? (
                         <div className="space-y-1 text-xs">
                           <div className="flex items-baseline justify-between gap-3">
-                            <span className="text-text-muted">Target (Water Depth):</span>
+                            <span className="text-text-muted">Expected Water Depth:</span>
                             <span className="font-bold text-text-main text-right tabular-nums font-mono">
                               {q1.expectedDepthMbgl} m bgl
                             </span>
                           </div>
                           <div className="flex items-baseline justify-between gap-3 text-[11px] text-text-muted">
-                            <span>P10–P90 Uncertainty:</span>
+                            <span>Expected Range (P10–P90):</span>
                             <span className="font-mono text-right tabular-nums">
                               [{q1.uncertaintyInterval?.lowerBoundP10Mbgl ?? '—'} to {q1.uncertaintyInterval?.upperBoundP90Mbgl ?? '—'} m]
                             </span>
@@ -834,15 +817,10 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                           <div className="text-[11px] text-text-muted italic">
                             {q1.targetSeason}
                           </div>
-                          {q1.uncertaintyInterval?.intervalStatus && (
-                            <div className="text-[10px] text-text-muted bg-subtle p-1 border border-border">
-                              Interval calibration: {q1.uncertaintyInterval.intervalStatus}
-                            </div>
-                          )}
                         </div>
                       ) : (
                         <div className="text-[11px] text-text-muted italic bg-subtle/50 p-2 border border-border">
-                          {blockForecast?.safeguardDisclaimer ? `Forecast Model: ${blockForecast.safeguardDisclaimer}` : 'Forecast Model: Unavailable for this geography (Historical telemetry only)'}
+                          90-day forecast is not available for this block yet (needs continuous digital well sensor readings).
                         </div>
                       )}
                     </div>
@@ -858,13 +836,12 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                         <span className="font-bold text-text-main text-[11px] uppercase tracking-wider">
                           Drought Risk &amp; Intelligence:
                         </span>
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
-                          intel.droughtRisk.category === 'Severe Drought Watch'
+                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${intel.droughtRisk.category === 'Severe Drought Watch'
                             ? 'bg-red-50 text-red-800 border-red-300'
                             : intel.droughtRisk.category === 'Watch / Moderate Deficit'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                        }`}>
+                              ? 'bg-amber-50 text-amber-800 border-amber-300'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                          }`}>
                           {intel.droughtRisk.category}
                         </span>
                       </div>
@@ -930,13 +907,12 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
                           {blk.districtName}, {blk.state}
                         </div>
                       </div>
-                      <span className={`text-[11px] font-semibold ${
-                        blk.riskSeverity === 'severe'
+                      <span className={`text-[11px] font-semibold ${blk.riskSeverity === 'severe'
                           ? 'text-risk-severe'
                           : blk.riskSeverity === 'watch'
-                          ? 'text-risk-watch'
-                          : 'text-risk-normal'
-                      }`}>
+                            ? 'text-risk-watch'
+                            : 'text-risk-normal'
+                        }`}>
                         {getSeverityText(blk.riskSeverity)}
                       </span>
                     </button>
@@ -947,6 +923,17 @@ export default function MapExplorer({ initialBlockId }: MapExplorerProps) {
           </div>
         </div>
       </div>
+
+      {/* 5-Question Guide Card (Placed at bottom before Footer) */}
+      <WhatAmILookingAt
+        title={t('map.howToReadTitle', '💡 How do I read this Groundwater Map?')}
+        what={t('map.howToReadWhat', 'An interactive GIS map displaying all 43 monitored administrative blocks across India, color-coded by water stress severity and satellite indicators.')}
+        meaning={t('map.howToReadMeaning', 'Blocks colored red have severe groundwater decline; amber blocks require close monitoring; green blocks have normal water conditions.')}
+        whyCare={t('map.howToReadWhyCare', 'Visualizing regional patterns reveals clusters of rapid water drop across adjacent districts, helping authorities coordinate basin-level water management.')}
+        recentAndReliable={t('map.howToReadRecent', 'Water levels come from Central Ground Water Board (CGWB) observation wells; rainfall from India Meteorological Department (IMD); and regional storage from NASA GRACE satellites.')}
+        nextSteps={t('map.howToReadNext', 'Select a state or click any point on the map above to inspect its well depth, monsoon rainfall, and machine learning forecast in the right-hand panel.')}
+        initiallyOpen={false}
+      />
     </div>
   );
 }

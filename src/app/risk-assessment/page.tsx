@@ -997,11 +997,11 @@ function RiskAssessmentContent() {
                     <thead>
                       <tr className="border-b border-border bg-subtle text-text-muted font-bold text-[11px] uppercase tracking-wider">
                         <th className="py-2 px-2.5 text-left">Forecast Horizon</th>
-                        <th className="py-2 px-2.5 text-right">Observation Origin</th>
+                        <th className="py-2 px-2.5 text-right">Latest Reading Date</th>
                         <th className="py-2 px-2.5 text-right">Future Target Date</th>
-                        <th className="py-2 px-2.5 text-right">Predicted Depth (P50)</th>
-                        <th className="py-2 px-2.5 text-right">P10–P90 Uncertainty Interval</th>
-                        <th className="py-2 px-2.5 text-right">Interval Status</th>
+                        <th className="py-2 px-2.5 text-right">Expected Water Depth</th>
+                        <th className="py-2 px-2.5 text-right">Expected Range (Best to Worst Case)</th>
+                        <th className="py-2 px-2.5 text-right">Range Check</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -1267,24 +1267,24 @@ function RiskAssessmentContent() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                     <div className="space-y-1 p-2 bg-surface border border-border">
-                      <span className="text-[10px] uppercase font-bold text-text-muted block">Meteorological Drought Category</span>
+                      <span className="text-[10px] uppercase font-bold text-text-muted block">Drought Risk Status</span>
                       <div className="font-bold text-text-main">{intel.droughtRisk.category}</div>
                       <p className="text-[11px] text-text-muted leading-relaxed">{intel.droughtRisk.basis}</p>
                       <p className="text-[10px] text-text-muted/80">{intel.droughtRisk.ruleExplanation}</p>
                     </div>
 
                     <div className="space-y-1 p-2 bg-surface border border-border">
-                      <span className="text-[10px] uppercase font-bold text-text-muted block">Water Availability &amp; Aquifer Storage</span>
+                      <span className="text-[10px] uppercase font-bold text-text-muted block">Well Water Trend</span>
                       <div className="font-bold text-text-main capitalize">Trend: {intel.waterAvailability.direction}</div>
                       <p className="text-[11px] text-text-muted leading-relaxed">
-                        {intel.waterAvailability.drawdownRateMperYr !== null ? `Piezometric drawdown: ${intel.waterAvailability.drawdownRateMperYr} m/yr.` : 'Piezometric trend unverified.'}
+                        {intel.waterAvailability.drawdownRateMperYr !== null ? `Yearly water change: ${intel.waterAvailability.drawdownRateMperYr} m/yr.` : 'Multi-year rate not available.'}
                       </p>
                       <p className="text-[10px] text-text-muted/80">{intel.waterAvailability.storageLimitationNotice}</p>
                     </div>
 
                     <div className="space-y-1 p-2 bg-surface border border-border">
-                      <span className="text-[10px] uppercase font-bold text-text-muted block">Recharge &amp; Anomaly Intelligence</span>
-                      <div className="font-bold text-text-main capitalize">Recharge: {intel.rechargeIntelligence.rechargePotential}</div>
+                      <span className="text-[10px] uppercase font-bold text-text-muted block">Natural Rain Refill</span>
+                      <div className="font-bold text-text-main capitalize">Refill Potential: {intel.rechargeIntelligence.rechargePotential}</div>
                       <p className="text-[11px] text-text-muted leading-relaxed">{intel.rechargeIntelligence.naturalReplenishmentSummary}</p>
                       <p className="text-[10px] text-text-muted/80">{intel.rechargeIntelligence.satelliteTwsaStatus}</p>
                     </div>

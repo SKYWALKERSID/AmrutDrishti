@@ -101,20 +101,6 @@ export default function LandingPage() {
                 {t('landing.openOverview')}
               </Link>
             </div>
-
-            {/* Quick Plain-Language Guide: Fitted neatly inside hero alongside image */}
-            <div className="pt-2 border-t border-border/70">
-              <WhatAmILookingAt
-                title={t('landing.howToReadTitle')}
-                what={t('landing.howToReadWhat')}
-                meaning={t('landing.howToReadMeaning')}
-                whyCare={t('landing.howToReadWhyCare')}
-                recentAndReliable={t('landing.howToReadRecent')}
-                nextSteps={t('landing.howToReadNext')}
-                initiallyOpen={true}
-                className="my-2"
-              />
-            </div>
           </div>
 
           {/* Right Column: Authentic DWLR Telemetry Station Image */}

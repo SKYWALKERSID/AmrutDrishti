@@ -45,21 +45,8 @@ export default function DataSourcesPage() {
           </div>
         </div>
         <p className="mt-2 max-w-3xl text-xs sm:text-sm leading-relaxed text-text-muted">
-          {t('datasources.subtitle', "Review the declared providers, spatial resolution, observation cadence, provenance notes and limitations for AMRUT DRISHTI's configured evidence sources.")}
+          {t('datasources.subtitle', "See where our well, rainfall, and satellite numbers come from, how often each source updates, and what area each reading covers.")}
         </p>
-
-        {/* 5-Question Plain-Language Guide Card */}
-        <div className="mt-4">
-          <WhatAmILookingAt
-            title={t('datasources.guideTitle', "💡 How do I understand AMRUT DRISHTI's Data Sources & Limitations?")}
-            what={t('datasources.guideWhat', "This page catalogs all official government and scientific data providers that feed into AMRUT DRISHTI, detailing who supplies each measurement, how fine-grained the data is, and what scientific limits apply.")}
-            meaning={t('datasources.guideMeaning', "No single sensor covers all groundwater aspects. AMRUT DRISHTI synthesizes physical well measurements (CGWB), satellite gravity observations (NASA/DLR GRACE-FO), radar surface soil moisture (NASA SMAP), optical vegetation indices (ESA Sentinel-2), and precipitation grids (IMD).")}
-            whyCare={t('datasources.guideWhyCare', "Transparency is essential in public hydrologic policy. Understanding observation cadence (quarterly vs daily) and spatial resolution (from 500m up to 300km) ensures decisions aren't made on coarse data mistaken for ultra-local telemetry.")}
-            recentAndReliable={t('datasources.guideRecent', "Each card indicates the exact latest observation date, ingestion timestamp, and missing data rate. All sources adhere to open-access government and space agency protocols.")}
-            nextSteps={t('datasources.guideNext', "Cross-reference a block's indicators in the Explorer or Risk Assessment tabs with the resolutions and cadences documented here to understand the physical basis of alerts.")}
-            initiallyOpen={false}
-          />
-        </div>
 
         <div className="mt-4 p-3.5 bg-emerald-50/70 border border-emerald-300 text-xs text-emerald-900 leading-relaxed space-y-1.5">
           <div>
@@ -145,12 +132,25 @@ export default function DataSourcesPage() {
 
             <div className="border-l-2 border-primary pl-3 py-1 bg-subtle/30 text-xs">
               <span className="font-bold text-text-main uppercase tracking-wide text-[10px] block mb-0.5">
-                {t('datasources.provenanceTitle', 'Provenance & Limitations')}:
+                {t('datasources.provenanceTitle', 'Where This Data Comes From & Its Limits')}:
               </span>
               <p className="text-text-muted leading-relaxed">{source.provenanceDetails}</p>
             </div>
           </article>
         ))}
+      </div>
+
+      {/* 5-Question Plain-Language Guide Card (Placed at bottom before Footer) */}
+      <div className="pt-4 border-t border-border">
+        <WhatAmILookingAt
+          title={t('datasources.guideTitle', "💡 How do I understand AMRUT DRISHTI's Data Sources & Limitations?")}
+          what={t('datasources.guideWhat', "This page catalogs all official government and scientific data providers that feed into AMRUT DRISHTI, detailing who supplies each measurement, how fine-grained the data is, and what scientific limits apply.")}
+          meaning={t('datasources.guideMeaning', "No single sensor covers all groundwater aspects. AMRUT DRISHTI combines physical well measurements (CGWB), satellite gravity observations (NASA GRACE-FO), surface soil moisture (NASA SMAP), crop greenness images (ESA Sentinel-2), and rainfall grids (IMD).")}
+          whyCare={t('datasources.guideWhyCare', "Knowing how often each source updates (daily vs quarterly) and how much area each reading covers (from single wells up to 100 km regional grids) ensures local decisions are based on the right evidence.")}
+          recentAndReliable={t('datasources.guideRecent', "Each card shows the latest observation date, ingestion timestamp, and missing data rate from official open-access government and space agency feeds.")}
+          nextSteps={t('datasources.guideNext', "Compare a block's readings in the Map Explorer or Monitoring tabs with the update schedules listed above.")}
+          initiallyOpen={false}
+        />
       </div>
     </div>
   );

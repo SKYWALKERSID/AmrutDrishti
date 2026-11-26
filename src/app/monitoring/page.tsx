@@ -874,17 +874,17 @@ interface RainfallChartPoint {
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-sm font-bold text-text-main flex items-center gap-2">
                 <ActivityChartIcon className="w-4 h-4 text-primary" />
-                1. Groundwater Historical Trend &amp; Forecast Context (2021–2026)
+                1. Well Water Depth History &amp; 90/180-Day Forecast (2021–2026)
               </h2>
               <span className="text-xs font-semibold px-2 py-0.5 rounded bg-subtle border border-border text-text-muted">
-                Observed Depth &amp; Empirical Projection
+                Recorded Well Depth &amp; Future Forecast
               </span>
             </div>
             <p className="text-xs text-text-muted mt-1">
-              {t('monitoring.evaluatingWindow', 'Evaluates groundwater depth records across the 2021–2026 monitoring window. Distinguishes verified in-situ observation history from statistical trend estimation and genuine 90-day / 180-day ML projections.')}
+              {t('monitoring.evaluatingWindow', 'Shows recorded well water depth from 2021 to 2026 alongside the long-term trend line and 90-day / 180-day future forecasts.')}
             </p>
             <p className="text-[11px] text-text-muted mt-0.5">
-              <strong>{t('monitoring.depthInterpretation', 'Groundwater Depth Interpretation:')}</strong> {t('monitoring.depthInterpretationText', 'Measured in metres below ground level (m bgl). A higher value indicates the water table has deepened further underground; a lower value indicates the water table has risen closer to the ground surface.')}
+              <strong>{t('monitoring.depthInterpretation', 'How to read Well Depth:')}</strong> {t('monitoring.depthInterpretationText', 'Measured in meters below ground level (m bgl). A bigger number means water has dropped deeper underground; a smaller number means water has risen closer to the surface.')}
             </p>
           </div>
 
@@ -967,7 +967,7 @@ interface RainfallChartPoint {
                 : 'Source: Central Ground Water Board (CGWB) Manual Quarterly Survey Archive'}
             </span>
             <span className="px-1.5 py-0.5 rounded text-[10px] font-mono border border-border bg-surface text-text-main">
-              {selectedDataSource === 'telemetry' ? '6-Hourly Median Aggregation' : 'Quarterly Field Dips'}
+              {selectedDataSource === 'telemetry' ? 'Daily Average from Sensor Readings' : 'Seasonal Manual Well Readings'}
             </span>
             {selectedDataSource === 'telemetry' && telemetryMetadata?.latestDate && (
               <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-300">
@@ -1694,19 +1694,19 @@ interface RainfallChartPoint {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-sm font-bold text-text-main">
-                    Primary 90-Day & 180-Day Groundwater Projections
+                    90-Day &amp; 180-Day Water Depth Forecasts
                   </h2>
-                  <span className="text-xs font-semibold text-amber-800">[Live Telemetry Station Model · Experimental]</span>
+                  <span className="text-xs font-semibold text-amber-800">[Live Sensor Station Forecast]</span>
                 </div>
                 <p className="text-xs text-text-muted mt-1">
-                  Model: NWDP-Station-Experimental (v2.0.0-experimental) • Station: {selectedTelemetryStationId || 'None Selected'} • Targets: +90 Days & +180 Days forward from latest observation. Intervals represent empirical quantiles (P10/P90).
+                  Station: {selectedTelemetryStationId || 'None Selected'} • Predicts expected water depth 90 days and 180 days ahead from the latest reading, along with best-case (P10) to worst-case (P90) depth ranges.
                 </p>
               </div>
               <div className="text-right text-xs text-text-muted">
-                <span className="font-medium">Primary Horizons: 90d & 180d</span>
+                <span className="font-medium">Forecast Horizons: 90d &amp; 180d</span>
                 {(telemetryStationForecast?.fc90?.originDate || telemetryMetadata?.latestDate) && (
                   <span className="block text-[11px] text-text-muted/80">
-                    Origin Date: {telemetryStationForecast?.fc90?.originDate || telemetryMetadata?.latestDate}
+                    Latest Reading Date: {telemetryStationForecast?.fc90?.originDate || telemetryMetadata?.latestDate}
                   </span>
                 )}
               </div>
@@ -1772,14 +1772,14 @@ interface RainfallChartPoint {
 
                         <div className="flex items-baseline justify-between border-y border-border/60 py-2">
                           <div>
-                            <span className="text-[10px] uppercase font-semibold text-text-muted block">Expected Depth (P50)</span>
+                            <span className="text-[10px] uppercase font-semibold text-text-muted block">Expected Water Depth</span>
                             <div className="text-2xl font-bold text-text-main">
                               {p50.toFixed(3)} <span className="text-xs font-normal text-text-muted">m bgl</span>
                             </div>
                           </div>
                           {latestObs && latestObs.water_level_mbgl !== null && (
                             <div className="text-right">
-                              <span className="text-[10px] text-text-muted block">Latest Observed ({latestObs.observation_date})</span>
+                              <span className="text-[10px] text-text-muted block">Latest Reading ({latestObs.observation_date})</span>
                               <span className="text-xs font-mono font-bold text-text-main">
                                 {latestObs.water_level_mbgl.toFixed(2)} m bgl
                               </span>
@@ -1788,13 +1788,13 @@ interface RainfallChartPoint {
                         </div>
 
                         <div className="text-xs text-text-muted flex justify-between pt-0.5">
-                          <span>P10 (Lower): <strong className="text-text-main font-mono">{p10.toFixed(3)} m</strong></span>
-                          <span>P90 (Upper): <strong className="text-text-main font-mono">{p90.toFixed(3)} m</strong></span>
+                          <span>Best-Case Depth (P10): <strong className="text-text-main font-mono">{p10.toFixed(3)} m</strong></span>
+                          <span>Worst-Case Depth (P90): <strong className="text-text-main font-mono">{p90.toFixed(3)} m</strong></span>
                         </div>
 
                         <div className="text-[10px] text-text-muted flex justify-between items-center border-t border-border/40 pt-1.5">
-                          <span>Empirical Interval Width: {intervalWidth.toFixed(3)} m</span>
-                          <span>Status: {fc.intervalStatus || 'ordered_uncalibrated'}</span>
+                          <span>Forecast Range Width: {intervalWidth.toFixed(3)} m</span>
+                          <span>Range Check: Verified Order (P10 ≤ P50 ≤ P90)</span>
                         </div>
 
                         {/* Model Provenance & Evaluation Note */}

@@ -18,145 +18,12 @@ import { WhatAmILookingAt } from '@/components/ui/PlainLanguageHelp';
 
 const STORAGE_KEY_PROPOSALS = 'jaldrishti_interventions_v1';
 
-/**
- * Helper to translate situation titles & descriptions into simple everyday English.
- */
-function getPlainSituationText(assessment: IntegratedSituationAssessment): {
-  headline: string;
-  explanation: string;
-  urgencyLabel: string;
-} {
-  const rain = assessment.triggeringEvidence.rainfallAnomalyMm;
-  const trend = assessment.triggeringEvidence.drawdownRateMperYr;
-
-  const urgencyMap: Record<IntegratedSituationAssessment['urgency'], string> = {
-    immediate: 'Needs Immediate Action',
-    high: 'High Priority',
-    seasonal: 'Plan for Next Season',
-    monitoring_only: 'Keep Monitoring',
-  };
-
-  const typeMap: Record<DetectedSituationType, { headline: string; explanation: string }> = {
-    compounding_drought_and_rapid_drawdown: {
-      headline: 'Low Rainfall & Fast-Dropping Groundwater',
-      explanation: `This block has both low monsoon rain (${rain !== null && rain !== undefined ? `${rain} mm` : 'deficit'}) and falling well water levels (${trend ? `${Math.abs(trend)} m deeper per year` : 'dropping table'}). Natural rain is not enough to refill the underground water.`,
-    },
-    severe_groundwater_drawdown_stable_rain: {
-      headline: 'Heavy Water Pumping (Water Dropping Despite Normal Rain)',
-      explanation: `Rain has been close to normal (${rain ?? 0} mm), but well water is still dropping (${trend ? `${Math.abs(trend)} m deeper per year` : 'falling'}). More water is being pumped out for farming or daily use than nature can refill.`,
-    },
-    acute_meteorological_drought_watch: {
-      headline: 'Low Rainfall Warning (Groundwater Stable for Now)',
-      explanation: `This area received much less rain than normal (${rain} mm). Well water levels are holding steady for now, but saving surface rainwater is important before dry months arrive.`,
-    },
-    favorable_recharge_window: {
-      headline: rain !== null && rain !== undefined && rain >= 50
-        ? 'Good Rainfall & Natural Recharge Window'
-        : 'Normal & Stable Water Conditions',
-      explanation: rain !== null && rain !== undefined && rain >= 50
-        ? `Above-normal rain (+${rain} mm) gives a great opportunity to capture extra rainwater in village ponds and recharge wells.`
-        : 'Groundwater levels and monsoon rainfall are within normal seasonal ranges.',
-    },
-    conflicting_or_insufficient_evidence: {
-      headline: 'Not Enough Data Available Yet',
-      explanation: 'Recent well depth and rainfall readings are missing for this block. Local field checks are needed before starting construction works.',
-    },
-  };
-
-  const chosen = typeMap[assessment.situationType] || {
-    headline: assessment.title,
-    explanation: assessment.situationSummary,
-  };
-
-  return {
-    headline: chosen.headline,
-    explanation: chosen.explanation,
-    urgencyLabel: urgencyMap[assessment.urgency] || 'Plan Ahead',
-  };
-}
-
-/**
- * Helper to translate scheme recommendation titles & rationales into simple everyday English.
- */
-function getPlainRecommendationCopy(rec: SituationAwareInterventionRecommendation): {
-  simpleAction: string;
-  simpleReason: string;
-} {
-  if (rec.schemeId === 'sch_atal_bhujal') {
-    if (rec.situationType === 'compounding_drought_and_rapid_drawdown') {
-      return {
-        simpleAction: 'Village Water Security Plan & Recharge Wells',
-        simpleReason: 'Helps villages build recharge shafts to push rainwater underground and plan crop water use when both rain is low and wells are dropping.',
-      };
-    }
-    if (rec.situationType === 'severe_groundwater_drawdown_stable_rain') {
-      return {
-        simpleAction: 'Community Crop-Water Budgeting & Well Monitoring',
-        simpleReason: 'Since water is dropping from heavy pumping, this helps farmers plan water-saving irrigation and track local well levels.',
-      };
-    }
-    if (rec.situationType === 'conflicting_or_insufficient_evidence') {
-      return {
-        simpleAction: 'Install Digital Water Level Recorders & Local Survey',
-        simpleReason: 'We need working well sensors and a basic ground check in this block before choosing large construction projects.',
-      };
-    }
-    return {
-      simpleAction: 'Regular Seasonal Well Monitoring',
-      simpleReason: 'Water levels are stable right now, so emergency groundwater recharge works are not required under this scheme.',
-    };
-  }
-
-  if (rec.schemeId === 'sch_amrit_sarovar') {
-    if (rec.situationType === 'compounding_drought_and_rapid_drawdown' || rec.situationType === 'acute_meteorological_drought_watch') {
-      return {
-        simpleAction: 'Deepen Village Ponds & Clear Rainwater Channels',
-        simpleReason: 'Removing mud (desilting) from village ponds lets them catch and hold as much rainwater as possible during short monsoon showers.',
-      };
-    }
-    if (rec.situationType === 'favorable_recharge_window') {
-      return {
-        simpleAction: 'Restore Traditional Village Ponds & Spillways',
-        simpleReason: 'Good rainfall makes this the best time to repair and fill village ponds so water lasts into the dry season.',
-      };
-    }
-    return {
-      simpleAction: 'Standard Village Pond Improvement',
-      simpleReason: 'Expands local pond storage capacity for village and livestock water needs.',
-    };
-  }
-
-  if (rec.schemeId === 'sch_mgnrega_water') {
-    if (rec.situationType === 'compounding_drought_and_rapid_drawdown' || rec.situationType === 'acute_meteorological_drought_watch') {
-      return {
-        simpleAction: 'Build Check Dams, Field Bunds & Farm Ponds',
-        simpleReason: 'Uses local rural labor to build small barriers and trenches that slow down rainwater runoff so it soaks into the soil.',
-      };
-    }
-    return {
-      simpleAction: 'Small Check Bunds & Soil Conservation Works',
-      simpleReason: 'Regular village watershed maintenance to prevent soil erosion and help rainwater soak into farmland.',
-    };
-  }
-
-  if (rec.schemeId === 'sch_jjm') {
-    if (rec.eligible) {
-      return {
-        simpleAction: 'Protect Deep Drinking Water Borewells & Build Recharge Structures',
-        simpleReason: 'Groundwater is deeper than 14 meters, which can cause village drinking water taps to run dry. Builds recharge structures near drinking water sources.',
-      };
-    }
-    return {
-      simpleAction: 'Regular Drinking Water Source Check',
-      simpleReason: 'Groundwater is shallower than 14 meters, so village drinking water wells are currently within safe depth limits.',
-    };
-  }
-
-  return {
-    simpleAction: rec.interventionType,
-    simpleReason: rec.rationale,
-  };
-}
+const URGENCY_LABELS: Record<IntegratedSituationAssessment['urgency'], string> = {
+  immediate: 'Needs Immediate Action',
+  high: 'High Priority',
+  seasonal: 'Plan for Next Season',
+  monitoring_only: 'Keep Monitoring',
+};
 
 function InterventionsContent() {
   const { t } = useLanguage();
@@ -363,18 +230,17 @@ function InterventionsContent() {
 
   // Pre-fill proposal modal directly from a recommended scheme card
   const handlePrefillFromScheme = (rec: SituationAwareInterventionRecommendation, blk: BlockData) => {
-    const plain = getPlainRecommendationCopy(rec);
     const midpointCost = Math.round((rec.estimatedCostRangeInr[0] + rec.estimatedCostRangeInr[1]) / 2);
     const matchedScheme = INTERVENTION_SCHEMES.find(s => s.id === rec.schemeId);
 
     setBlockId(blk.id);
     setSchemeId(rec.schemeId);
-    setTitle(`${plain.simpleAction} — ${blk.name}`);
+    setTitle(`${rec.interventionType} — ${blk.name}`);
     setTargetVillage(`${blk.name} Central Gram Panchayat`);
     setEstimatedCost(String(midpointCost));
     setBeneficiaries('3500');
     setEvidenceRationale(
-      `${plain.simpleReason} (Well depth: ${blk.indicators.cgwbWellDepthMbgl ?? 'N/A'} m below ground; Rainfall difference: ${blk.indicators.rainfallAnomalyMm ?? 'N/A'} mm).`
+      `${rec.rationale} (Well depth: ${blk.indicators.cgwbWellDepthMbgl ?? 'N/A'} m below ground; Rainfall difference: ${blk.indicators.rainfallAnomalyMm ?? 'N/A'} mm).`
     );
     setMissingEvidence(
       rec.feasibilityConstraints.length > 0
@@ -622,12 +488,12 @@ function InterventionsContent() {
         </div>
 
         {currentBlock && situationAssessment ? (() => {
-          const plainSituation = getPlainSituationText(situationAssessment);
           const ev = situationAssessment.triggeringEvidence;
+          const urgencyLabel = URGENCY_LABELS[situationAssessment.urgency] || 'Plan Ahead';
 
           return (
             <div className="space-y-5">
-              {/* Unified Block Water Situation Box (Merged from 2 duplicate boxes into 1 clean strip) */}
+              {/* Unified Block Water Situation Box */}
               <div className="p-4 border border-primary/30 bg-primary/5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-0.5">
@@ -636,11 +502,11 @@ function InterventionsContent() {
                         Water Situation in {currentBlock.name}
                       </span>
                       <h3 className="text-sm font-bold text-text-main">
-                        {plainSituation.headline}
+                        {situationAssessment.title}
                       </h3>
                     </div>
                     <p className="text-xs text-text-main leading-relaxed pt-0.5">
-                      {plainSituation.explanation}
+                      {situationAssessment.situationSummary}
                     </p>
                   </div>
 
@@ -651,7 +517,7 @@ function InterventionsContent() {
                       ? 'bg-amber-500/10 text-amber-800 border-amber-500/30'
                       : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
                   }`}>
-                    {plainSituation.urgencyLabel}
+                    {urgencyLabel}
                   </span>
                 </div>
 
@@ -742,7 +608,6 @@ function InterventionsContent() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {situationInterventions.map((rec) => {
-                    const plain = getPlainRecommendationCopy(rec);
                     return (
                       <div
                         key={rec.id}
@@ -780,13 +645,13 @@ function InterventionsContent() {
                               {rec.schemeName}
                             </span>
                             <h4 className="text-sm font-bold text-text-main mt-0.5">
-                              {plain.simpleAction}
+                              {rec.interventionType}
                             </h4>
                           </div>
 
                           {/* Plain-English Explanation */}
                           <p className="text-xs text-text-muted leading-relaxed">
-                            {plain.simpleReason}
+                            {rec.rationale}
                           </p>
                         </div>
 
