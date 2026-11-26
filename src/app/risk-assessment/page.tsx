@@ -91,7 +91,7 @@ function RiskAssessmentContent() {
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setIsLoading(false);
       });
@@ -111,7 +111,7 @@ function RiskAssessmentContent() {
           setTelemetryStationsList(data.stations);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -489,15 +489,14 @@ function RiskAssessmentContent() {
                     {calculatedResult.score !== null && <span className="text-sm font-normal text-text-muted">/ 100</span>}
                   </div>
                   <div>
-                    <span className={`inline-block text-xs font-bold px-2.5 py-0.5 border ${
-                      effectiveSeverity === 'severe'
-                        ? 'bg-red-500/10 text-red-800 border-red-500/30'
-                        : effectiveSeverity === 'normal'
+                    <span className={`inline-block text-xs font-bold px-2.5 py-0.5 border ${effectiveSeverity === 'severe'
+                      ? 'bg-red-500/10 text-red-800 border-red-500/30'
+                      : effectiveSeverity === 'normal'
                         ? 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
                         : effectiveSeverity === 'gap'
-                        ? 'bg-subtle text-text-muted border-border'
-                        : 'bg-amber-500/10 text-amber-800 border-amber-500/30'
-                    }`}>
+                          ? 'bg-subtle text-text-muted border-border'
+                          : 'bg-amber-500/10 text-amber-800 border-amber-500/30'
+                      }`}>
                       {effectiveSeverity === 'severe' ? 'HIGH CONCERN (70–100)' : effectiveSeverity === 'watch' ? 'NEEDS CHECKING (40–69)' : effectiveSeverity === 'normal' ? 'LOW CONCERN (0–39)' : 'DATA GAP'}
                     </span>
                   </div>
@@ -516,13 +515,12 @@ function RiskAssessmentContent() {
                     <div className="space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-text-main text-[11px] uppercase tracking-wider">Quick Diagnosis:</span>
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 border ${
-                          intel.droughtRisk.category === 'Severe Drought Watch'
-                            ? 'bg-red-50 text-red-800 border-red-300'
-                            : intel.droughtRisk.category === 'Watch / Moderate Deficit'
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 border ${intel.droughtRisk.category === 'Severe Drought Watch'
+                          ? 'bg-red-50 text-red-800 border-red-300'
+                          : intel.droughtRisk.category === 'Watch / Moderate Deficit'
                             ? 'bg-amber-50 text-amber-800 border-amber-300'
                             : 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                        }`}>
+                          }`}>
                           {intel.droughtRisk.category}
                         </span>
                       </div>
@@ -986,11 +984,10 @@ function RiskAssessmentContent() {
                 </h2>
               </div>
               {rainfallData?.historicalIntelligence && (
-                <span className={`text-[10px] font-bold px-2 py-0.5 border ${
-                  rainfallData.historicalIntelligence.meteorological_condition.includes('Dry')
-                    ? 'bg-amber-500/10 text-amber-800 border-amber-500/30'
-                    : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
-                }`}>
+                <span className={`text-[10px] font-bold px-2 py-0.5 border ${rainfallData.historicalIntelligence.meteorological_condition.includes('Dry')
+                  ? 'bg-amber-500/10 text-amber-800 border-amber-500/30'
+                  : 'bg-emerald-500/10 text-emerald-800 border-emerald-500/30'
+                  }`}>
                   {rainfallData.historicalIntelligence.meteorological_condition.toUpperCase()}
                 </span>
               )}
