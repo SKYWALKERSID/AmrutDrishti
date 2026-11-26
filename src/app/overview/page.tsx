@@ -399,7 +399,7 @@ export default function OverviewDashboard() {
                             ? 'text-amber-700'
                             : 'text-emerald-700'
                         }`}>
-                          <span className="text-[9px]">●</span> {blk.riskSeverity === 'severe' ? t('severity.severe', 'SEVERE') : blk.riskSeverity === 'watch' ? t('severity.watch', 'WATCH') : t('severity.normal', 'NORMAL')}
+                          <span className="text-[9px]">●</span> {blk.riskSeverity === 'severe' ? t('severity.severe', 'High Concern') : blk.riskSeverity === 'watch' ? t('severity.watch', 'Needs Checking') : t('overview.lowConcern', 'Low Concern')}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-right tabular-nums font-medium">

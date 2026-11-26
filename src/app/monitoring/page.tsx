@@ -1745,9 +1745,9 @@ interface RainfallChartPoint {
                       );
                     }
 
-                    const p10 = fc.prediction.p10;
-                    const p50 = fc.prediction.p50;
-                    const p90 = fc.prediction.p90;
+                    const p10 = typeof fc.prediction.p10 === 'number' ? fc.prediction.p10 : 0;
+                    const p50 = typeof fc.prediction.p50 === 'number' ? fc.prediction.p50 : 0;
+                    const p90 = typeof fc.prediction.p90 === 'number' ? fc.prediction.p90 : 0;
                     const intervalWidth = Number((p90 - p10).toFixed(3));
                     const latestObs = telemetryRawObservations.length > 0
                       ? telemetryRawObservations[telemetryRawObservations.length - 1]
@@ -1807,13 +1807,16 @@ interface RainfallChartPoint {
                             <span>Station Inputs:</span>
                             <span className="text-text-main">{fc.inputSampleDays} daily median observations</span>
                           </div>
-                          {fc.evaluation?.rmseGainOverPersistencePct !== undefined && (
+                          {typeof fc.evaluation?.rmseGainOverPersistencePct === 'number' && (
                             <div className="flex justify-between">
                               <span>RMSE Gain vs Persistence:</span>
-                              <span className="text-text-main">+{fc.evaluation.rmseGainOverPersistencePct.toFixed(1)}%</span>
+                              <span className="text-text-main">
+                                {fc.evaluation.rmseGainOverPersistencePct > 0 ? '+' : ''}
+                                {fc.evaluation.rmseGainOverPersistencePct.toFixed(1)}%
+                              </span>
                             </div>
                           )}
-                          {fc.evaluation?.p10P90EmpiricalCoveragePct !== undefined && (
+                          {typeof fc.evaluation?.p10P90EmpiricalCoveragePct === 'number' && (
                             <div className="flex justify-between">
                               <span>P10–P90 Empirical Coverage:</span>
                               <span className="text-text-main">{fc.evaluation.p10P90EmpiricalCoveragePct.toFixed(1)}%</span>

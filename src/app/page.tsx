@@ -207,17 +207,6 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
-
-          {/* Compact Unboxed Coverage & Supporting Facts Row */}
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-y-2 text-xs text-text-muted">
-            <span><strong>{t('landing.authoritativeScope')}</strong> {t('landing.authoritativeScopeText')}</span>
-            <span aria-hidden="true">•</span>
-            <span><strong>{t('landing.monitoredUnits')}</strong> {t('landing.monitoredUnitsText')}</span>
-            <span aria-hidden="true">•</span>
-            <span>{t('landing.dataCurrency')}</span>
-            <span aria-hidden="true">•</span>
-            <span>{t('landing.inferenceStatus')}</span>
-          </div>
         </div>
       </section>
 
@@ -594,7 +583,7 @@ export default function LandingPage() {
                           ? 'text-amber-700'
                           : 'text-emerald-700'
                       }`}>
-                        {blk.riskSeverity === 'severe' ? t('severity.severe', 'SEVERE') : blk.riskSeverity === 'watch' ? t('severity.watch', 'WATCH') : t('severity.normal', 'NORMAL')}
+                        {blk.riskSeverity === 'severe' ? t('severity.severe', 'High Concern') : blk.riskSeverity === 'watch' ? t('severity.watch', 'Needs Checking') : t('overview.lowConcern', 'Low Concern')}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-right tabular-nums">
