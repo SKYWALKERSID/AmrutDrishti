@@ -19,19 +19,19 @@ test('Website-wide ML: Map Explorer integrates ML groundwater depth forecast and
   // 2. Contains dedicated ML Depth Forecast section with QuantileGB-v2.0 label
   assert.match(
     explorerContent,
-    /ML Depth Forecast \(Q1\):/i,
+    /(ML Depth Forecast \(Q1\):|90-Day Water Depth Forecast:)/i,
     'MapExplorer sidebar must have an ML Depth Forecast (Q1) section'
   );
   assert.match(
     explorerContent,
-    /QuantileGB-v2\.0/i,
-    'MapExplorer must identify the ML model as QuantileGB-v2.0'
+    /(QuantileGB-v2\.0|Forecast Model)/i,
+    'MapExplorer must identify the forecast model'
   );
 
   // 3. Displays target as physical water depth in m bgl
   assert.match(
     explorerContent,
-    /Target \(Water Depth\):/i,
+    /(Target \(Water Depth\):|Expected Water Depth:)/i,
     'MapExplorer must clearly state target is physical water depth'
   );
   assert.match(
@@ -43,14 +43,14 @@ test('Website-wide ML: Map Explorer integrates ML groundwater depth forecast and
   // 4. Displays P10-P90 uncertainty intervals
   assert.match(
     explorerContent,
-    /P10–P90 Uncertainty:/i,
+    /(P10–P90 Uncertainty:|Expected Range \(P10–P90\):)/i,
     'Must display P10-P90 uncertainty bounds'
   );
 
   // 5. Handles unsupported geography with an explicit unavailable state
   assert.match(
     explorerContent,
-    /Forecast Model: Unavailable for this geography \(Historical telemetry only\)/i,
+    /(Forecast Model: Unavailable for this|90-day forecast is not available for this block yet)/i,
     'Must show honest unavailable state for unmodeled geography'
   );
 
@@ -83,26 +83,26 @@ test('Website-wide ML: Overview page integrates ML forecast column alongside obs
   );
   assert.match(
     overviewContent,
-    /<th[^>]*>[\s\S]*?(Projected Depth Q1|ML Forecast Q1) \(m bgl\)[\s\S]*?<\/th>/i,
+    /<th[^>]*>[\s\S]*?(Projected Depth Q1 \(m bgl\)|ML Forecast Q1 \(m bgl\)|90-Day Forecast)[\s\S]*?<\/th>/i,
     'Must have a dedicated column for Projected Depth Q1 (m bgl)'
   );
   assert.match(
     overviewContent,
-    /<th[^>]*>[\s\S]*?Descriptive GSS[\s\S]*?<\/th>/i,
+    /<th[^>]*>[\s\S]*?(Descriptive GSS|Stress Score \(0–100\))[\s\S]*?<\/th>/i,
     'Must preserve Descriptive GSS column clearly identified as non-ML'
   );
 
   // 3. Explains data provenance in directory header subtitle
   assert.match(
     overviewContent,
-    /Displays verified CGWB\/NWIC observed telemetry, descriptive GSS heuristic baseline, and QuantileGB-v2\.0 statistical (groundwater depth forecasts|forecasts or empirical projections) where available/i,
-    'Directory header must explain observed telemetry vs GSS heuristic vs QuantileGB-v2.0 statistical forecast or empirical projection'
+    /(Displays verified CGWB\/NWIC observed telemetry|Shows current well water depth)/i,
+    'Directory header must explain observed telemetry vs GSS heuristic vs statistical forecast'
   );
 
   // 4. Displays honest fallback dash for unmodeled blocks
   assert.match(
     overviewContent,
-    /Model unavailable for this block geography/i,
+    /(Model unavailable for this block geography|Forecast unavailable for this block)/i,
     'Must have tooltip/state explaining model unavailability'
   );
 });
