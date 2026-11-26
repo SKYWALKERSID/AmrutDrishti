@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link
           rel="stylesheet"
@@ -26,7 +26,7 @@ export default function RootLayout({
           crossOrigin=""
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-background text-text-main font-sans antialiased">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-background text-text-main font-sans antialiased">
         <LanguageProvider>
           <RoleProvider>
             <Navigation />

@@ -252,3 +252,22 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   color: var(--status-gap);
   font-weight: 500;
 }
+
+/* Hide intrusive Google Translate banners/tooltips for seamless native multilingual experience */
+iframe.goog-te-banner-frame,
+.goog-te-banner-frame,
+.skiptranslate > iframe,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+}
+body {
+  top: 0px !important;
+}
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
