@@ -46,7 +46,7 @@ export default function OverviewDashboard() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem('jaldrishti_interventions_v1');
+      const raw = window.localStorage.getItem('jaldrishti_interventions_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) setInterventionCount(parsed.length);

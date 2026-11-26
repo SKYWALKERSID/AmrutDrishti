@@ -25,8 +25,8 @@ function warnMissingKey(key: string, language: Language): void {
 }
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Default to Hindi ('hi') for Hindi-first UX
-  const [language, setLanguageState] = useState<Language>('hi');
+  // Default to English ('en') so English users do not experience a Hindi-to-English flash on load
+  const [language, setLanguageState] = useState<Language>('en');
 
   useEffect(() => {
     try {

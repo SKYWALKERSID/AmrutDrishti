@@ -178,13 +178,11 @@ export function mergeWithLiveBlocks(liveBlocks: BlockData[]): BlockData[] {
         sentinelNdvi: mergedIndicators.sentinelNdvi,
       });
 
-      const effectiveScore = dynamicAssessment.score !== null
-        ? dynamicAssessment.score
-        : (block.assessment.descriptiveStressScore ?? 50);
+      const effectiveScore = block.assessment.descriptiveStressScore ?? dynamicAssessment.score ?? 50;
 
-      const effectiveSeverity = dynamicAssessment.severity !== 'gap'
-        ? dynamicAssessment.severity
-        : block.riskSeverity;
+      const effectiveSeverity = block.riskSeverity !== 'gap'
+        ? block.riskSeverity
+        : dynamicAssessment.severity;
 
       return {
         ...block,
@@ -200,7 +198,7 @@ export function mergeWithLiveBlocks(liveBlocks: BlockData[]): BlockData[] {
           ...block.assessment,
           ...live.assessment,
           descriptiveStressScore: effectiveScore,
-          primaryStressDriver: dynamicAssessment.primaryStressDriver || block.assessment.primaryStressDriver,
+          primaryStressDriver: block.assessment.primaryStressDriver || dynamicAssessment.primaryStressDriver,
           dataStatus: 'observed' as const,
           validationStatus: 'validated' as const,
           safeguardNotice: dynamicAssessment.safeguardNotice || 'Official CGWB observation telemetry with multi-signal GSS index.'

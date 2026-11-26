@@ -64,8 +64,8 @@ export function detectIntegratedSituation(
 ): IntegratedSituationAssessment {
   const wellDepth = block.indicators.cgwbWellDepthMbgl;
   const wellTrend = block.indicators.wellDepthTrendMperYr;
-  const rainDeficit = rainfallIntel?.recent_30d_anomaly_mm ?? block.indicators.rainfallAnomalyMm;
-  const spi = rainfallIntel?.spi_3month_equivalent ?? block.indicators.spi3Month;
+  const rainDeficit = block.indicators.rainfallAnomalyMm ?? rainfallIntel?.recent_30d_anomaly_mm ?? null;
+  const spi = block.indicators.spi3Month ?? rainfallIntel?.spi_3month_equivalent ?? null;
   const drySpellDays = rainfallIntel?.current_dry_spell_days ?? null;
   const probDeficit = rainfallForecast?.event_probabilities?.probability_severe_deficit_gt_50pct ?? null;
   const predictedDepth90d = groundwaterForecast90?.prediction?.p50 ?? null;

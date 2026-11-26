@@ -16,7 +16,7 @@ import { detectIntegratedSituation, generateSituationAwareInterventions, Integra
 import { useLanguage } from '@/lib/context/LanguageContext';
 import { WhatAmILookingAt } from '@/components/ui/PlainLanguageHelp';
 
-const STORAGE_KEY_PROPOSALS = 'jaldrishti_interventions_v1';
+const STORAGE_KEY_PROPOSALS = 'jaldrishti_interventions_v2';
 
 const URGENCY_LABELS: Record<IntegratedSituationAssessment['urgency'], string> = {
   immediate: 'Needs Immediate Action',
