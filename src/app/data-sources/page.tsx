@@ -23,7 +23,7 @@ export default function DataSourcesPage() {
           setLiveBlocksCount(data.blocks?.length || 0);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const coreSources = DATA_SOURCES.filter((s) => !s.id.startsWith('src_nwdp_telemetry_'));
@@ -80,33 +80,30 @@ export default function DataSourcesPage() {
           <button
             type="button"
             onClick={() => setActiveFilter('all')}
-            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
-              activeFilter === 'all'
-                ? 'bg-primary text-text-inverted border-primary'
-                : 'bg-surface text-text-main border-border hover:bg-subtle'
-            }`}
+            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${activeFilter === 'all'
+              ? 'bg-primary text-text-inverted border-primary'
+              : 'bg-surface text-text-main border-border hover:bg-subtle'
+              }`}
           >
             All Sources ({DATA_SOURCES.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveFilter('core')}
-            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
-              activeFilter === 'core'
-                ? 'bg-primary text-text-inverted border-primary'
-                : 'bg-surface text-text-main border-border hover:bg-subtle'
-            }`}
+            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${activeFilter === 'core'
+              ? 'bg-primary text-text-inverted border-primary'
+              : 'bg-surface text-text-main border-border hover:bg-subtle'
+              }`}
           >
             Satellites, Rainfall &amp; National Maps ({coreSources.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveFilter('states')}
-            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
-              activeFilter === 'states'
-                ? 'bg-primary text-text-inverted border-primary'
-                : 'bg-surface text-text-main border-border hover:bg-subtle'
-            }`}
+            className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${activeFilter === 'states'
+              ? 'bg-primary text-text-inverted border-primary'
+              : 'bg-surface text-text-main border-border hover:bg-subtle'
+              }`}
           >
             State Digital Well Networks ({stateTelemetrySources.length})
           </button>
